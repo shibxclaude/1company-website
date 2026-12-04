@@ -29,9 +29,9 @@ function onTouchEnd(e) {
     <div class="stage" @touchstart.passive="onTouchStart" @touchend="onTouchEnd">
       <img :src="list[index]" :alt="`${alt}（${index + 1}/${list.length}）`" />
       <template v-if="list.length > 1">
-        <button type="button" class="nav prev" aria-label="上一张" @click="go(index - 1)">‹</button>
-        <button type="button" class="nav next" aria-label="下一张" @click="go(index + 1)">›</button>
-        <span class="counter">{{ index + 1 }} / {{ list.length }}</span>
+        <button type="button" class="nav prev" aria-label="上一张" @click="go(index - 1)"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8" /></svg></button>
+        <button type="button" class="nav next" aria-label="下一张" @click="go(index + 1)"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2l8 8-8 8" /></svg></button>
+        <span class="counter num">{{ index + 1 }} / {{ list.length }}</span>
       </template>
     </div>
     <div v-if="list.length > 1" class="thumbs">
@@ -54,46 +54,49 @@ function onTouchEnd(e) {
   position: relative;
   aspect-ratio: 14 / 9;
   overflow: hidden;
-  background: #f2f4f7;
-  border-radius: 8px;
+  background: #e8e9e4;
+  border: 1.5px solid var(--c-ink);
 }
 .stage img { width: 100%; height: 100%; object-fit: contain; }
 .nav {
   position: absolute;
   top: 50%;
-  width: 36px;
-  height: 52px;
-  margin-top: -26px;
-  font-size: 30px;
-  line-height: 1;
-  color: #fff;
-  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 56px;
+  margin-top: -28px;
+  background: var(--c-ink);
   border: 0;
 }
-.prev { left: 0; border-radius: 0 6px 6px 0; }
-.next { right: 0; border-radius: 6px 0 0 6px; }
-.nav:hover { background: rgba(0, 0, 0, 0.55); }
+.nav svg { width: 12px; height: 20px; fill: none; stroke: #fff; stroke-width: 2.5; }
+.nav:hover { background: var(--line-1); }
+.prev { left: 0; }
+.next { right: 0; }
 .counter {
   position: absolute;
-  right: 10px;
-  bottom: 10px;
-  padding: 2px 10px;
-  font-size: 12px;
+  right: 0;
+  bottom: 0;
+  padding: 4px 12px;
+  font-size: 15px;
+  font-weight: 600;
   color: #fff;
-  background: rgba(0, 0, 0, 0.45);
-  border-radius: 10px;
+  background: var(--c-ink);
 }
 .thumbs { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; }
 .thumbs button {
   flex: none;
-  width: 72px;
-  height: 48px;
+  width: 80px;
+  height: 52px;
   padding: 0;
   overflow: hidden;
-  background: #f2f4f7;
+  background: #e8e9e4;
   border: 2px solid transparent;
-  border-radius: 4px;
+  opacity: 0.7;
+  transition: opacity 0.15s;
 }
-.thumbs button.on { border-color: var(--c-brand); }
+.thumbs button:hover { opacity: 1; }
+.thumbs button.on { border-color: var(--c-ink); opacity: 1; }
 .thumbs img { width: 100%; height: 100%; object-fit: cover; }
 </style>

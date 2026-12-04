@@ -1,58 +1,67 @@
 /*
- * 视觉规范：现代科技风（2026-11 改版）
- * 题材：公安 / 政务数据融合、物联网、"区域一张网"。
- * 墨蓝承载首屏与页脚，地图纸灰承载内容，政务蓝负责操作，信号琥珀只出现在数据点上。
+ * 视觉规范：区域线网图（2026-12 改版）
+ * 把"汇成区域一张网"画成交通线网图：解决方案是线路，服务领域是站点，指挥中心是换乘枢纽。
+ * 底色是线网图的纸白，文字与操作用墨黑；彩色只属于线路本身。
  */
 :root {
-  /* 色板 */
-  --c-ink: #0b1f3a;          /* 深色面（首屏、页脚）、正文标题 */
-  --c-ink-2: #12305e;        /* 深色面的渐变端 */
-  --c-paper: #f3f6fa;        /* 内容区底色（地图纸） */
-  --c-surface: #ffffff;
-  --c-line: #dce3ee;         /* 细分隔线 */
-  --c-line-dark: rgba(255, 255, 255, 0.12);
-  --c-brand: #1d5bff;        /* 操作、链接 */
-  --c-brand-strong: #0f45d6;
-  --c-brand-soft: #e8efff;
-  --c-signal: #ffaa2c;       /* 数据点、轨迹 */
-  --c-price: #e8590c;        /* 价格 */
-  --c-text: #1a2b45;
-  --c-text-2: #4d5d77;
-  --c-text-3: #8492a8;
-  --c-on-dark: #e9eef7;
-  --c-on-dark-2: #9fb0cc;
-  --c-ok: #0f9d6b;
-  --c-danger: #d9363e;
+  /* 纸与墨 */
+  --c-paper: #f6f6f3;        /* 页面底色（线网图纸） */
+  --c-surface: #ffffff;      /* 表格、表单等需要托底的面 */
+  --c-ink: #15171c;          /* 标题、正文、主按钮、页脚 */
+  --c-ink-soft: #2a2d35;     /* 主按钮按下、深色面上的分隔 */
+  --c-text: #15171c;
+  --c-text-2: #474b55;       /* 次要文字（纸白上 8.6:1） */
+  --c-text-3: #656a74;       /* 说明、注释（纸白上 5.2:1） */
+  --c-line: #d9dad4;         /* 细分隔线 */
+  --c-line-strong: #15171c;  /* 线网主干、区块标题下的粗线 */
+  --c-on-ink: #f6f6f3;
+  --c-on-ink-2: #b4b8c0;     /* 墨黑面上的次要文字（7.9:1） */
+  --c-link: #0057b8;         /* 文字链接（与 L1 同色） */
+  --c-ok: #00804f;
+  --c-warn: #a35f00;
+  --c-danger: #c4221b;
 
-  /* 兼容旧变量名（各页面内仍在引用） */
-  --c-primary: var(--c-brand);
-  --c-heading-blue: var(--c-brand);
-  --c-section-alt: var(--c-paper);
-  --c-section: var(--c-surface);
-  --c-text-body: var(--c-text-2);
-  --c-text-muted: var(--c-text-3);
-  --c-nav-active: var(--c-signal);
-  --c-faq-accent: var(--c-brand);
-  --c-faq-title: var(--c-ink);
-  --c-nav-bg: var(--c-ink);
+  /* 线路色：每个解决方案按排序分得一条线路色（src/utils/lines.js） */
+  --line-1: #0057b8;  /* 蓝 */
+  --line-2: #d7261e;  /* 红 */
+  --line-3: #e39b00;  /* 琥珀（徽标上用墨黑字） */
+  --line-4: #008155;  /* 绿 */
+  --line-5: #7a3e9d;  /* 紫 */
+  --line-6: #007c8e;  /* 青 */
+  --line-7: #9b5b2e;  /* 棕 */
+  --line-8: #c2307a;  /* 玫红 */
 
-  /* 字体：中文用系统黑体；数字、价格、坐标刻度用 Barlow Semi Condensed（自托管） */
-  --font-base: 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Hiragino Sans GB', 'Noto Sans CJK SC', system-ui, sans-serif;
+  /* 字体：标题用自托管的思源黑体（Noto Sans SC，按字符分片加载）；正文用系统黑体；数字用 Barlow Semi Condensed */
+  --font-base: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Hiragino Sans GB', 'Noto Sans SC', system-ui, sans-serif;
+  --font-display: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --font-num: 'Barlow Semi Condensed', 'DIN Alternate', 'Bahnschrift', var(--font-base);
 
-  /* 字号阶梯（1.25） */
+  /* 字号阶梯 */
   --fs-xs: 12px;
   --fs-sm: 14px;
   --fs-md: 16px;
   --fs-lg: 20px;
-  --fs-xl: 25px;
-  --fs-2xl: 31px;
-  --fs-3xl: 39px;
-  --fs-hero: clamp(32px, 4.6vw, 56px);
+  --fs-xl: 24px;
+  --fs-2xl: 32px;
+  --fs-3xl: clamp(32px, 4.2vw, 48px);
+  --fs-hero: clamp(36px, 4.6vw, 64px);
 
-  --radius-sm: 4px;
-  --radius: 8px;
-  --header-h: 68px;
-  --content-w: 1000px;
-  --wide-w: 1200px;
+  /* 线宽：主干 > 线路 > 细线 */
+  --stroke-trunk: 8px;
+  --stroke-line: 6px;
+  --stroke-rule: 3px;
+
+  --radius-sm: 3px;
+  --radius: 6px;
+  --header-h: 64px;
+  --wide-w: 1240px;
+  --gutter: 32px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* 兼容旧变量名 */
+  --c-brand: var(--c-ink);
+  --c-primary: var(--c-link);
+  --c-price: var(--c-ink);
+  --c-section-alt: var(--c-surface);
 }

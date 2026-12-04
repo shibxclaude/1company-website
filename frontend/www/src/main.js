@@ -5,6 +5,8 @@ import { routes, scrollBehavior } from './router/routes.js'
 import '@fontsource/barlow-semi-condensed/latin-500.css'
 import '@fontsource/barlow-semi-condensed/latin-600.css'
 import '@fontsource/barlow-semi-condensed/latin-700.css'
+// 标题字体：思源黑体 Heavy，按 unicode-range 分片，浏览器只下载页面用到的字
+import '@fontsource/noto-sans-sc/900.css'
 import './styles/tokens.css'
 import './styles/base.css'
 

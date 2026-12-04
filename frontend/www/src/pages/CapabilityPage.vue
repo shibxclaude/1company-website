@@ -19,11 +19,15 @@ useSeo({
       height="1385"
       loading="lazy"
     />
+    <p class="links">
+      <RouterLink to="/products/ecosystem" class="text-link">产品生态图总览</RouterLink>
+      <RouterLink to="/price" class="text-link">价格公示</RouterLink>
+    </p>
   </div>
 </template>
 
 <style scoped>
-.figure { max-width: var(--wide-w); margin: 40px auto 0; padding: 0 24px; }
-.figure img { display: block; width: 100%; border: 1px solid var(--c-line); border-radius: var(--radius); }
-@media (max-width: 767px) { .figure { margin-top: 24px; padding: 0 16px; } }
+.figure { max-width: var(--wide-w); margin: 0 auto; padding: 0 var(--gutter) 96px; }
+.figure img { display: block; width: 100%; background: #fff; border-top: var(--stroke-line) solid var(--c-ink); }
+.links { display: flex; gap: 24px; margin-top: 24px; font-size: 15px; }
 </style>

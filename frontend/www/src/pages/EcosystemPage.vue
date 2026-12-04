@@ -97,11 +97,9 @@ function select(id) {
 /* —— 三维舞台：紧接墨蓝页头，形成一整块深色面 —— */
 .eco {
   position: relative;
-  color: var(--c-on-dark);
-  background:
-    radial-gradient(60% 70% at 62% 45%, rgba(29, 91, 255, 0.22), transparent 70%),
-    linear-gradient(180deg, var(--c-ink-2) 0%, var(--c-ink) 38%, #081629 100%);
-  border-top: 1px solid var(--c-line-dark);
+  color: var(--c-on-ink);
+  /* 三维树是一块墨黑展示屏，像站厅里的线网灯箱 */
+  background: var(--c-ink);
 }
 .eco-inner {
   display: grid;
@@ -127,7 +125,7 @@ function select(id) {
   top: 48px;
   bottom: 48px;
   left: 0;
-  border-left: 1px dashed rgba(159, 176, 204, 0.35);
+  border-left: 5px solid rgba(255, 255, 255, 0.18);
 }
 .stratum {
   position: relative;
@@ -145,22 +143,22 @@ function select(id) {
 .stratum::before {
   content: '';
   position: absolute;
-  left: -4px;
-  top: 21px;
-  width: 9px;
-  height: 9px;
+  left: -6px;
+  top: 19px;
+  width: 17px;
+  height: 17px;
   border-radius: 50%;
-  background: var(--c);
-  box-shadow: 0 0 0 4px rgba(11, 31, 58, 1), 0 0 12px var(--c);
+  background: var(--c-ink);
+  border: 4px solid var(--c);
 }
 .stratum:hover:not(:disabled) { background: rgba(255, 255, 255, 0.05); }
 .stratum:disabled { cursor: default; }
 .stratum.is-on { background: rgba(255, 255, 255, 0.08); }
 .stratum.is-off { opacity: 0.45; }
 .stratum-name { font-size: var(--fs-md); font-weight: 600; color: #fff; }
-.stratum-count { font-size: var(--fs-xs); color: var(--c-on-dark-2); align-self: center; }
+.stratum-count { font-size: var(--fs-xs); color: var(--c-on-ink-2); align-self: center; }
 .stratum-count b { margin-right: 2px; font-size: var(--fs-lg); font-weight: 600; color: var(--c); }
-.stratum-role { grid-column: 1 / -1; font-size: 13px; line-height: 1.6; color: var(--c-on-dark-2); }
+.stratum-role { grid-column: 1 / -1; font-size: 13px; line-height: 1.6; color: var(--c-on-ink-2); }
 .reset {
   align-self: flex-start;
   margin: 10px 0 0 20px;
@@ -169,7 +167,7 @@ function select(id) {
   color: #fff;
   background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.28);
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
 }
 .reset:hover { border-color: #fff; }
 
@@ -183,7 +181,7 @@ function select(id) {
 .hint {
   position: absolute;
   font-size: var(--fs-xs);
-  color: var(--c-on-dark-2);
+  color: var(--c-on-ink-2);
 }
 .stage-note { inset: 50% 0 auto; text-align: center; }
 .hint { right: 24px; bottom: 18px; pointer-events: none; }
@@ -197,26 +195,27 @@ function select(id) {
   border-radius: var(--radius);
 }
 /* —— 分层清单 —— */
-.ledger { max-width: var(--wide-w); margin: 0 auto; padding: 72px 24px 0; }
+.ledger { max-width: var(--wide-w); margin: 0 auto; padding: 72px var(--gutter) 96px; }
 .ledger-head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 8px 24px;
-  margin-bottom: 20px;
+  margin-bottom: 0;
+  padding-bottom: 14px;
+  border-bottom: var(--stroke-line) solid var(--c-ink);
 }
-.ledger-head h2 { font-size: var(--fs-2xl); line-height: 1.3; }
-.flat-link { font-size: var(--fs-sm); color: var(--c-brand); }
+.ledger-head h2 { font-family: var(--font-display); font-weight: 900; font-size: var(--fs-3xl); line-height: 1.1; }
+.flat-link { font-size: 15px; font-weight: 600; color: var(--c-ink); text-decoration: underline; text-underline-offset: 5px; }
 .flat-link:hover { text-decoration: underline; }
 .row {
   display: grid;
   grid-template-columns: 280px 1fr;
   gap: 16px 48px;
   padding: 28px 0;
-  border-top: 1px dashed var(--c-line);
+  border-bottom: 1px solid var(--c-line);
 }
-.row:last-child { border-bottom: 1px dashed var(--c-line); }
 .row-head h3 {
   display: flex;
   align-items: center;
@@ -226,15 +225,16 @@ function select(id) {
 }
 .row-head h3::before {
   content: '';
-  width: 10px;
-  height: 10px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  background: var(--c);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 25%, transparent);
+  background: #fff;
+  border: 4px solid var(--c);
+  filter: saturate(1.4) brightness(0.85);
 }
 .row-head p { margin-top: 6px; font-size: var(--fs-sm); color: var(--c-text-2); max-width: 20em; }
 .group + .group { margin-top: 18px; }
-.group h4 { margin-bottom: 8px; font-size: var(--fs-sm); font-weight: 600; color: var(--c-text-3); }
+.group h4 { margin-bottom: 8px; font-size: var(--fs-sm); font-weight: 600; color: var(--c-text-2); }
 .group ul { display: flex; flex-wrap: wrap; gap: 8px 28px; }
 .group li { font-size: var(--fs-md); color: var(--c-ink); }
 
@@ -248,8 +248,8 @@ function select(id) {
     padding: 0 16px 24px;
   }
   .strata::before { display: none; }
-  .stratum { display: flex; gap: 8px; padding: 8px 14px 8px 26px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; }
-  .stratum::before { left: 11px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; box-shadow: 0 0 8px var(--c); }
+  .stratum { display: flex; gap: 8px; padding: 8px 14px 8px 30px; border: 1.5px solid rgba(255, 255, 255, 0.24); border-radius: var(--radius-sm); }
+  .stratum::before { left: 9px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-width: 3px; }
   .stratum-name { font-size: var(--fs-sm); }
   .stratum-count b { font-size: var(--fs-sm); }
   .stratum-role { display: none; }
@@ -257,7 +257,7 @@ function select(id) {
   .stage { height: 72vh; min-height: 420px; max-height: 640px; margin-right: 0; }
   .stage-fallback { inset: 16px; width: calc(100% - 32px); height: calc(100% - 32px); }
   .hint { left: 16px; right: 16px; bottom: 10px; text-align: center; }
-  .ledger { padding: 48px 16px 0; }
+  .ledger { padding: 48px var(--gutter) 64px; }
   .row { grid-template-columns: 1fr; gap: 12px; padding: 22px 0; }
   .group ul { gap: 6px 20px; }
   .group li { font-size: var(--fs-sm); }

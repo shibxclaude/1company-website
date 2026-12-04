@@ -12,6 +12,7 @@ import { useSeo } from '../composables/useSeo.js'
 import { useCatalogStore } from '../stores/catalog.js'
 import { useSiteStore } from '../stores/site.js'
 import { estimateTotal, formatCents } from '../utils/money.js'
+import { lineBySlug } from '../utils/lines.js'
 
 const route = useRoute()
 const site = useSiteStore()
@@ -21,6 +22,7 @@ const catalog = useCatalogStore()
 const slug = computed(() => String(route.params.slug))
 const solution = computed(() => catalog.details[slug.value])
 const loading = ref(false)
+const line = computed(() => lineBySlug(catalog.solutions, slug.value))
 const loadError = ref('')
 
 async function load(force) {
@@ -96,103 +98,106 @@ useSeo({
 <template>
   <NotFoundPage v-if="solution === null" />
   <template v-else>
-    <PageBanner :title="solution?.name || '解决方案'" :subtitle="solution?.subtitle || ''" :parent="{ label: '解决方案', to: '/solutions' }" />
+    <PageBanner
+      :title="solution?.name || '解决方案'"
+      :subtitle="solution?.subtitle || ''"
+      :parent="{ label: '解决方案', to: '/solutions' }"
+      :line="line.no ? line : null"
+    />
     <StateBlock :loading="loading && !solution" :error="!solution ? loadError : ''" @retry="load(true)">
-      <article v-if="solution" class="detail">
-
+      <article v-if="solution" class="detail" :style="{ '--lc': line.color }">
         <div class="head">
           <ImageGallery :images="solution.gallery.length ? solution.gallery : [solution.mainImage]" :alt="solution.name" />
 
-          <section id="buy" class="buybox" aria-label="购买">
-            <span class="tag">{{ solution.categoryName }}</span>
-            <h2 class="title">{{ solution.name }}</h2>
-            <p v-if="solution.subtitle" class="subtitle">{{ solution.subtitle }}</p>
+          <section id="buy" class="buybox" aria-labelledby="buy-title">
+            <h2 id="buy-title" class="title">购买{{ solution.name }}</h2>
+            <p class="tag">{{ solution.categoryName }} · {{ solution.deliveryLabel }}</p>
 
-            <div class="price-row">
+            <div class="price-row" aria-live="polite">
               <PriceTag v-if="version" size="lg" :price="version.price" :original-price="version.originalPrice" :unit="version.unit" />
             </div>
 
-            <dl class="opts">
-              <dt>版本</dt>
-              <dd>
-                <div class="versions" role="radiogroup" aria-label="选择版本">
-                  <button
-                    v-for="v in solution.versions"
-                    :key="v.id"
-                    type="button"
-                    role="radio"
-                    :aria-checked="v.id === versionId"
-                    :class="{ on: v.id === versionId }"
-                    @click="versionId = v.id"
-                  >
-                    {{ v.name }}<small>{{ v.billingLabel }}</small>
-                  </button>
-                </div>
-                <p v-if="version?.description" class="vdesc">{{ version.description }}</p>
-              </dd>
+            <div class="opt">
+              <p class="opt-label" id="ver-label">版本</p>
+              <div class="versions" role="radiogroup" aria-labelledby="ver-label">
+                <button
+                  v-for="v in solution.versions"
+                  :key="v.id"
+                  type="button"
+                  role="radio"
+                  :aria-checked="v.id === versionId"
+                  :class="{ on: v.id === versionId }"
+                  @click="versionId = v.id"
+                >
+                  <span class="v-name">{{ v.name }}</span>
+                  <small>{{ v.billingLabel }}</small>
+                </button>
+              </div>
+              <p v-if="version?.description" class="vdesc">{{ version.description }}</p>
+            </div>
 
-              <dt>{{ version?.billingType === 'YEARLY' ? '订阅年限' : '购买数量' }}</dt>
-              <dd class="qty-row">
+            <div class="opt qty-row">
+              <p class="opt-label">{{ version?.billingType === 'YEARLY' ? '订阅年限' : '购买数量' }}</p>
+              <span class="qty-wrap">
                 <QtyInput v-model="quantity" :label="version?.billingType === 'YEARLY' ? '订阅年限' : '购买数量'" />
                 <span class="unit">{{ version?.unit }}</span>
-              </dd>
+              </span>
+            </div>
 
-              <template v-if="solution.services.length">
-                <dt>增值服务</dt>
-                <dd>
-                  <ul class="services">
-                    <li v-for="sv in solution.services" :key="sv.id" :class="{ on: picked[sv.id] > 0 }">
-                      <label>
-                        <input type="checkbox" :checked="picked[sv.id] > 0" @change="toggleService(sv.id, $event.target.checked)" />
-                        <span class="sv-name">{{ sv.name }}</span>
-                        <PriceTag size="sm" :price="sv.price" :unit="sv.unit" />
-                      </label>
-                      <QtyInput
-                        v-if="picked[sv.id] > 0"
-                        :model-value="picked[sv.id]"
-                        :label="`${sv.name}数量`"
-                        @update:model-value="setServiceQty(sv.id, $event)"
-                      />
-                      <p v-if="sv.description" class="sv-desc">{{ sv.description }}</p>
-                    </li>
-                  </ul>
-                </dd>
-              </template>
-            </dl>
+            <div v-if="solution.services.length" class="opt">
+              <p class="opt-label">增值服务</p>
+              <ul class="services">
+                <li v-for="sv in solution.services" :key="sv.id" :class="{ on: picked[sv.id] > 0 }">
+                  <label>
+                    <input type="checkbox" class="check" :checked="picked[sv.id] > 0" @change="toggleService(sv.id, $event.target.checked)" />
+                    <span class="sv-name">{{ sv.name }}</span>
+                    <PriceTag size="sm" :price="sv.price" :unit="sv.unit" />
+                  </label>
+                  <p v-if="sv.description" class="sv-desc">{{ sv.description }}</p>
+                  <QtyInput
+                    v-if="picked[sv.id] > 0"
+                    class="sv-qty"
+                    :model-value="picked[sv.id]"
+                    :label="`${sv.name}数量`"
+                    @update:model-value="setServiceQty(sv.id, $event)"
+                  />
+                </li>
+              </ul>
+            </div>
 
             <div class="total">
               <span>合计</span>
-              <strong>¥{{ formatCents(totalCents) }}</strong>
+              <strong class="money">¥{{ formatCents(totalCents) }}</strong>
             </div>
             <div v-if="site.shopEnabled" class="actions">
-              <button type="button" class="buy" :disabled="!version" @click="buy">立即购买</button>
-              <a class="consult" :href="site.telHref">电话咨询</a>
+              <button type="button" class="btn buy" :disabled="!version" @click="buy">立即购买</button>
+              <a class="btn btn--ghost" :href="site.telHref">电话咨询</a>
             </div>
             <p v-if="site.shopEnabled" class="hint">无需注册即可下单，支持微信扫码支付；最终金额以订单确认页为准。</p>
             <template v-else>
               <div class="actions">
-                <a class="buy" :href="site.telHref">电话咨询 {{ site.servicePhone }}</a>
+                <a class="btn" :href="site.telHref">电话咨询 <span class="num">{{ site.servicePhone }}</span></a>
               </div>
               <p class="hint">在线购买暂未开放，请电话咨询下单；以上为公示价格。</p>
             </template>
           </section>
         </div>
 
-        <section class="service-info" aria-label="交付与服务说明">
-          <div><h4>交付方式</h4><p>{{ solution.deliveryLabel }}</p></div>
-          <div><h4>售后支持</h4><p>{{ solution.afterSales || '—' }}</p></div>
-          <div><h4>服务期限</h4><p>{{ solution.servicePeriod || '—' }}</p></div>
-        </section>
+        <dl class="service-info" aria-label="交付与服务说明">
+          <div><dt>交付方式</dt><dd>{{ solution.deliveryLabel }}</dd></div>
+          <div><dt>售后支持</dt><dd>{{ solution.afterSales || '—' }}</dd></div>
+          <div><dt>服务期限</dt><dd>{{ solution.servicePeriod || '—' }}</dd></div>
+        </dl>
 
-        <section class="block">
-          <h3 class="block-title">方案详情</h3>
+        <section class="block" aria-labelledby="detail-title">
+          <h2 id="detail-title" class="block-title display">方案详情</h2>
           <!-- 富文本由后端白名单清洗后保存 -->
           <div class="rich" v-html="solution.content" />
         </section>
 
         <p class="links">
-          购买即表示同意 <RouterLink to="/agreement/purchase">《产品购买服务协议》</RouterLink>，
-          全部价格见 <RouterLink to="/price">价格公示</RouterLink>
+          购买即表示同意 <RouterLink to="/agreement/purchase" class="text-link">《产品购买服务协议》</RouterLink>，
+          全部价格见 <RouterLink to="/price" class="text-link">价格公示</RouterLink>。
         </p>
       </article>
     </StateBlock>
@@ -200,111 +205,104 @@ useSeo({
 </template>
 
 <style scoped>
-.detail { max-width: var(--wide-w); margin: 0 auto; padding: 24px 16px 0; }
-.crumbs { display: flex; flex-wrap: wrap; gap: 6px; font-size: 14px; color: #999; }
-.crumbs a:hover { color: var(--c-primary); }
-.crumbs [aria-current] { color: var(--c-brand); }
+.detail { max-width: var(--wide-w); margin: 0 auto; padding: 0 var(--gutter) 96px; }
+.head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; align-items: start; }
 
-.head { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 24px; align-items: start; }
-.buybox { scroll-margin-top: 100px; }
-.tag { display: inline-block; padding: 2px 10px; font-size: 13px; color: var(--c-primary); background: var(--c-brand-soft); border-radius: 4px; }
-.title { margin-top: 10px; font-size: 26px; line-height: 1.35; color: #222; }
-.subtitle { margin-top: 8px; font-size: 15px; color: #888; }
-.price-row { margin-top: 16px; padding: 14px 18px; background: #fff4ec; border-radius: 6px; }
-.opts { display: grid; grid-template-columns: 80px 1fr; gap: 18px 12px; margin: 22px 0 0; }
-.opts dt { padding-top: 7px; font-size: 14px; color: #888; }
-.opts dd { margin: 0; }
-.versions { display: flex; flex-wrap: wrap; gap: 10px; }
+/* 购买面板：顶边是这条线路的颜色 */
+.buybox {
+  scroll-margin-top: calc(var(--header-h) + 16px);
+  padding: 24px 28px 28px;
+  background: var(--c-surface);
+  border: 1.5px solid var(--c-ink);
+  border-top: var(--stroke-trunk) solid var(--lc);
+}
+.title { font-size: 20px; line-height: 1.4; }
+.tag { margin-top: 4px; font-size: 14px; color: var(--c-text-2); }
+.price-row { margin-top: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--c-line); }
+.opt { margin-top: 20px; }
+.opt-label { margin-bottom: 10px; font-size: 14px; font-weight: 700; color: var(--c-ink); }
+.versions { display: flex; flex-wrap: wrap; gap: 8px; }
 .versions button {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  min-width: 108px;
-  padding: 6px 14px;
-  font-size: 15px;
-  color: #333;
-  background: #fff;
-  border: 1px solid var(--c-line);
-  border-radius: 4px;
+  align-items: flex-start;
+  min-width: 120px;
+  padding: 8px 14px;
+  text-align: left;
+  background: var(--c-surface);
+  border: 1.5px solid #c3c5bf;
+  border-radius: var(--radius-sm);
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
 }
-.versions button small { font-size: 12px; color: #999; }
-.versions button.on { color: var(--c-brand); border-color: var(--c-brand); box-shadow: inset 0 0 0 1px var(--c-brand); }
-.vdesc { margin-top: 8px; font-size: 13px; line-height: 1.7; color: #888; }
-.qty-row { display: flex; align-items: center; gap: 8px; }
-.unit { font-size: 14px; color: #666; }
-.services li { padding: 8px 0; border-bottom: 1px dashed #eee; }
-.services li:last-child { border-bottom: 0; }
-.services label { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; cursor: pointer; }
-.services input[type='checkbox'] { width: 16px; height: 16px; accent-color: var(--c-brand); }
-.sv-name { font-size: 14px; color: #333; }
-.services .qty { margin: 8px 0 0 24px; }
-.sv-desc { margin: 4px 0 0 24px; font-size: 12px; color: #999; }
+.versions button:hover { border-color: var(--c-ink); }
+.v-name { font-size: 15px; font-weight: 600; }
+.versions small { font-size: 13px; color: var(--c-text-2); }
+.versions button.on { color: var(--c-on-ink); background: var(--c-ink); border-color: var(--c-ink); }
+.versions button.on small { color: var(--c-on-ink-2); }
+.vdesc { margin-top: 10px; font-size: 14px; line-height: 1.7; color: var(--c-text-2); }
+.qty-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.qty-row .opt-label { margin: 0; }
+.qty-wrap { display: inline-flex; align-items: center; gap: 10px; }
+.unit { font-size: 15px; color: var(--c-text-2); }
+.services li { padding: 12px 0; border-top: 1px solid var(--c-line); }
+.services label { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; cursor: pointer; }
+.sv-name { flex: 1; min-width: 8em; font-size: 15px; font-weight: 600; }
+.sv-desc { margin: 4px 0 0 28px; font-size: 13px; color: var(--c-text-2); }
+.sv-qty { margin: 10px 0 0 28px; }
 .total {
   display: flex;
   align-items: baseline;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: 10px;
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid #eee;
-  font-size: 15px;
-}
-.total strong { font-size: 26px; color: var(--c-price); }
-.actions { display: flex; gap: 12px; margin-top: 14px; }
-.buy {
-  flex: 1;
-  height: 46px;
-  font-size: 18px;
-  color: #fff;
-  background: var(--c-brand);
-  border: 0;
-  border-radius: var(--radius-sm);
-}
-.buy:hover { background: var(--c-brand-strong); }
-.buy:disabled { background: #ccc; cursor: not-allowed; }
-.consult {
-  display: inline-flex;
-  align-items: center;
-  padding: 0 24px;
+  margin-top: 20px;
+  padding-top: 16px;
   font-size: 16px;
-  color: var(--c-brand);
-  border: 1px solid var(--c-brand);
-  border-radius: var(--radius-sm);
+  font-weight: 600;
+  border-top: var(--stroke-rule) solid var(--c-ink);
 }
-.hint { margin-top: 10px; font-size: 12px; color: #999; }
+.total strong { font-size: 32px; font-weight: 700; line-height: 1; }
+.actions { display: flex; gap: 10px; margin-top: 18px; }
+.actions .btn { flex: 1; min-height: 52px; font-size: 17px; }
+.actions .btn--ghost { flex: none; }
+.hint { margin-top: 12px; font-size: 13px; color: var(--c-text-3); }
 
 .service-info {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin-top: 36px;
+  gap: 24px;
+  margin-top: 56px;
+  padding-top: 20px;
+  border-top: var(--stroke-line) solid var(--c-ink);
 }
-.service-info > div { padding: 18px 20px; background: var(--c-section-alt); border-radius: 8px; }
-.service-info h4 { font-size: 15px; color: var(--c-heading-blue); margin-bottom: 6px; }
-.service-info p { font-size: 14px; line-height: 1.8; color: #555; }
+.service-info dt { font-size: 14px; font-weight: 700; color: var(--c-ink); }
+.service-info dd { margin: 6px 0 0; font-size: 15px; line-height: 1.8; color: var(--c-text-2); }
 
-.block { margin-top: 44px; }
-.block-title { padding-left: 12px; margin-bottom: 20px; font-size: 22px; line-height: 1.2; border-left: 4px solid var(--c-primary); }
-.rich { font-size: 16px; line-height: 2; color: #444; overflow-wrap: anywhere; }
-.rich :deep(p) { margin-bottom: 12px; }
-.rich :deep(h2), .rich :deep(h3) { margin: 24px 0 10px; font-size: 18px; color: var(--c-heading-blue); }
-.rich :deep(ul), .rich :deep(ol) { margin: 0 0 12px 1.4em; }
-.rich :deep(ul) { list-style: disc; }
-.rich :deep(ol) { list-style: decimal; }
-.rich :deep(img) { display: block; max-width: 100%; height: auto; margin: 12px auto; }
-.rich :deep(table) { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
-.rich :deep(td), .rich :deep(th) { padding: 6px 10px; border: 1px solid #e5e5e5; }
-.links { margin-top: 30px; font-size: 13px; color: #999; text-align: center; }
-.links a { color: var(--c-primary); }
+.block { margin-top: 64px; }
+.block-title { padding-bottom: 12px; margin-bottom: 28px; font-size: var(--fs-2xl); border-bottom: var(--stroke-line) solid var(--c-ink); }
+.rich { max-width: 860px; font-size: 17px; line-height: 1.9; color: var(--c-text); overflow-wrap: anywhere; }
+.rich :deep(p) { margin-bottom: 14px; }
+.rich :deep(h2), .rich :deep(h3) { margin: 32px 0 12px; font-size: 20px; color: var(--c-ink); }
+.rich :deep(ol) { margin: 0 0 14px 1.4em; list-style: decimal; }
+/* 无序列表画成这条线路上的一串站点 */
+.rich :deep(ul) { margin: 0 0 20px; padding: 0; list-style: none; }
+.rich :deep(ul li) { position: relative; padding: 4px 0 4px 36px; }
+.rich :deep(ul li)::before { content: ''; position: absolute; left: 7px; top: 0; bottom: 0; width: 5px; background: var(--lc); }
+.rich :deep(ul li:first-child)::before { top: 50%; }
+.rich :deep(ul li:last-child)::before { bottom: 50%; }
+.rich :deep(ul li:only-child)::before { display: none; }
+.rich :deep(ul li)::after { content: ''; position: absolute; left: 0; top: 50%; width: 19px; height: 19px; margin-top: -9.5px; background: #fff; border: 4px solid var(--lc); border-radius: 50%; }
+.rich :deep(img) { display: block; max-width: 100%; height: auto; margin: 16px 0; }
+.rich :deep(table) { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 15px; }
+.rich :deep(td), .rich :deep(th) { padding: 8px 12px; border: 1px solid var(--c-line); }
+.links { margin-top: 48px; font-size: 14px; color: var(--c-text-2); }
 
-@media (max-width: 991px) {
-  .head { grid-template-columns: 1fr; gap: 24px; }
+@media (max-width: 1023px) {
+  .head { grid-template-columns: 1fr; gap: 28px; }
 }
 @media (max-width: 767px) {
-  .title { font-size: 21px; }
-  .opts { grid-template-columns: 1fr; gap: 6px; }
-  .opts dt { padding-top: 10px; }
-  .service-info { grid-template-columns: 1fr; }
-  .rich { font-size: 15px; line-height: 1.9; }
+  .buybox { padding: 20px 18px 22px; }
+  .service-info { grid-template-columns: 1fr; gap: 16px; margin-top: 40px; }
+  .rich { font-size: 16px; }
+  .block { margin-top: 48px; }
 }
 </style>

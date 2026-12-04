@@ -23,7 +23,8 @@ export default defineConfig({
     script: 'async',
     formatting: 'minify',
     dirStyle: 'nested', // /about -> about/index.html，nginx 无需额外改写
-    beastiesOptions: { reduceInlineStyles: false },
+    // 标题字体按 unicode-range 分了约 100 片：不预加载、不内联 @font-face，浏览器只下载页面实际用到的分片
+    beastiesOptions: { reduceInlineStyles: false, preloadFonts: false, inlineFonts: false },
     async includedRoutes(paths) {
       if (!API_BASE) console.warn('[ssg] 未设置 SSG_API_BASE：解决方案、新闻、价格等动态内容将在浏览器端加载')
       const data = await fetchDynamicData(API_BASE)

@@ -56,42 +56,40 @@ async function submit() {
 
 <template>
   <AuthCard title="登录">
-    <div class="tabs" role="tablist">
-      <button type="button" role="tab" :aria-selected="mode === 'sms'" :class="{ on: mode === 'sms' }" @click="mode = 'sms'">验证码登录</button>
-      <button type="button" role="tab" :aria-selected="mode === 'pwd'" :class="{ on: mode === 'pwd' }" @click="mode = 'pwd'">密码登录</button>
+    <div class="segments tabs" role="tablist" aria-label="登录方式">
+      <button type="button" role="tab" :aria-selected="mode === 'sms'" @click="mode = 'sms'">验证码登录</button>
+      <button type="button" role="tab" :aria-selected="mode === 'pwd'" @click="mode = 'pwd'">密码登录</button>
     </div>
     <form novalidate @submit.prevent="submit">
       <template v-if="mode === 'sms'">
-        <label class="field"><span>手机号</span><input v-model="form.phone" type="tel" maxlength="11" inputmode="numeric" autocomplete="tel" /></label>
+        <label class="field"><span>手机号</span><input v-model="form.phone" class="input" type="tel" maxlength="11" inputmode="numeric" autocomplete="tel" /></label>
         <label class="field">
           <span>验证码</span>
           <span class="code-row">
-            <input v-model="form.code" maxlength="6" inputmode="numeric" autocomplete="one-time-code" />
-            <button type="button" :disabled="sms.countdown.value > 0 || sms.sending.value" @click="sendCode">
+            <input v-model="form.code" class="input" maxlength="6" inputmode="numeric" autocomplete="one-time-code" />
+            <button type="button" class="btn btn--ghost" :disabled="sms.countdown.value > 0 || sms.sending.value" @click="sendCode">
               {{ sms.countdown.value > 0 ? `${sms.countdown.value} 秒后重发` : '获取验证码' }}
             </button>
           </span>
         </label>
-        <p v-if="sms.mockCode.value" class="mock-hint">模拟短信模式，验证码：{{ sms.mockCode.value }}</p>
+        <p v-if="sms.mockCode.value" class="mock-hint">模拟短信模式，验证码：<span class="num">{{ sms.mockCode.value }}</span></p>
         <p class="tip">未注册的手机号验证后将自动创建账号</p>
       </template>
       <template v-else>
-        <label class="field"><span>手机号 / 账号</span><input v-model="form.account" maxlength="50" autocomplete="username" /></label>
-        <label class="field"><span>密码</span><input v-model="form.password" type="password" maxlength="64" autocomplete="current-password" /></label>
+        <label class="field"><span>手机号 / 账号</span><input v-model="form.account" class="input" maxlength="50" autocomplete="username" /></label>
+        <label class="field"><span>密码</span><input v-model="form.password" class="input" type="password" maxlength="64" autocomplete="current-password" /></label>
       </template>
-      <p v-if="error" class="err" role="alert">{{ error }}</p>
-      <button type="submit" class="submit" :disabled="loading">{{ loading ? '登录中…' : '登录' }}</button>
+      <p v-if="error" class="err alert" role="alert">{{ error }}</p>
+      <button type="submit" class="btn btn--block submit" :disabled="loading">{{ loading ? '登录中…' : '登录' }}</button>
     </form>
     <div class="links">
       <RouterLink :to="{ path: '/user/register', query: $route.query }">注册账号</RouterLink>
-      <RouterLink to="/solutions">先去逛逛</RouterLink>
+      <RouterLink to="/solutions">先看看解决方案</RouterLink>
     </div>
   </AuthCard>
 </template>
 
 <style scoped>
-.tabs { display: flex; margin-bottom: 18px; border-bottom: 1px solid #eee; }
-.tabs button { flex: 1; padding: 10px 0; font-size: 15px; color: #666; background: none; border: 0; border-bottom: 2px solid transparent; }
-.tabs button.on { color: var(--c-brand); border-bottom-color: var(--c-brand); }
-.tip { margin: -6px 0 12px; font-size: 12px; color: #999; }
+.tabs { margin-bottom: 20px; }
+.tabs button { flex: 1; }
 </style>

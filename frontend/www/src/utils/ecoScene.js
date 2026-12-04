@@ -312,16 +312,49 @@ export function createEcoScene(host, { layers, reducedMotion = false, coarsePoin
   })
 
   // 标签亮度随前后位置变化：背面的标签变淡，减少重叠
+  // 另外每帧做一次屏幕空间避让：按当前相机投影算出标签框，从最清楚的标签开始，与已显示标签重叠的隐藏
   const view = new THREE.Vector3()
+  const ndc = new THREE.Vector3()
+  const sizes = new WeakMap() // 标签尺寸不变，只量一次
+  function sizeOf(el) {
+    let s = sizes.get(el)
+    if (!s || !s.w) {
+      s = { w: el.offsetWidth, h: el.offsetHeight }
+      sizes.set(el, s)
+    }
+    return s
+  }
   function shadeLabels() {
     const d = camera.position.distanceTo(controls.target)
+    const W = width()
+    const H = height()
+    const items = []
     for (const { obj, el } of labels) {
       view.copy(obj.position).applyMatrix4(camera.matrixWorldInverse)
       const depth = -view.z - d // <0 在前，>0 在后
       const o = labelMode === 'front'
         ? THREE.MathUtils.clamp(0.6 - depth * 0.6, 0, 1)
         : THREE.MathUtils.clamp(0.9 - depth * 0.22, 0.08, 1)
-      el.style.setProperty('--depth', o.toFixed(2))
+      items.push({ obj, el, o })
+    }
+    items.sort((a, b) => b.o - a.o)
+    const kept = []
+    for (const it of items) {
+      let v = it.o
+      // 背面太淡、读不清的标签直接隐藏，不留半透明的残影
+      if (v < 0.35 || !it.obj.visible || it.el.style.display === 'none') v = 0
+      else {
+        it.obj.getWorldPosition(ndc).project(camera)
+        const { w, h } = sizeOf(it.el)
+        const cx = (ndc.x + 1) / 2 * W
+        const cy = (1 - ndc.y) / 2 * H
+        const r = { l: cx - w / 2 - 3, r: cx + w / 2 + 3, t: cy - h / 2 - 1, b: cy + h / 2 + 1 }
+        // 选中某一层时，其余层的标签已经压暗，不参与避让
+        const dim = it.el.classList.contains('is-dim')
+        if (w && !dim && kept.some((k) => r.l < k.r && r.r > k.l && r.t < k.b && r.b > k.t)) v = 0
+        else if (w && !dim) kept.push(r)
+      }
+      it.el.style.setProperty('--depth', v.toFixed(2))
     }
   }
 

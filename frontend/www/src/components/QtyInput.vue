@@ -15,7 +15,9 @@ function set(v) {
 
 <template>
   <span class="qty" :class="{ disabled }">
-    <button type="button" :disabled="disabled || model <= min" :aria-label="`减少${label}`" @click="set(model - 1)">−</button>
+    <button type="button" :disabled="disabled || model <= min" :aria-label="`减少${label}`" @click="set(model - 1)">
+      <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8" /></svg>
+    </button>
     <input
       type="number"
       inputmode="numeric"
@@ -24,23 +26,31 @@ function set(v) {
       :value="model"
       :disabled="disabled"
       :aria-label="label"
+      class="num"
       @change="set($event.target.value)"
     />
-    <button type="button" :disabled="disabled || model >= max" :aria-label="`增加${label}`" @click="set(model + 1)">+</button>
+    <button type="button" :disabled="disabled || model >= max" :aria-label="`增加${label}`" @click="set(model + 1)">
+      <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8M6 2v8" /></svg>
+    </button>
   </span>
 </template>
 
 <style scoped>
-.qty { display: inline-flex; align-items: stretch; height: 34px; border: 1px solid var(--c-line); border-radius: 4px; overflow: hidden; }
-.qty button { width: 34px; font-size: 18px; color: #606266; background: #f5f7fa; border: 0; }
-.qty button:disabled { color: #c0c4cc; cursor: not-allowed; }
+.qty { display: inline-flex; align-items: stretch; height: 40px; background: var(--c-surface); border: 1.5px solid #9a9ea6; border-radius: var(--radius-sm); overflow: hidden; }
+.qty button { display: flex; align-items: center; justify-content: center; width: 40px; background: transparent; border: 0; }
+.qty button:hover:not(:disabled) { background: var(--c-paper); }
+.qty button svg { width: 12px; height: 12px; fill: none; stroke: var(--c-ink); stroke-width: 2; }
+.qty button:disabled svg { stroke: #b4b7bd; }
+.qty button:disabled { cursor: not-allowed; }
 .qty input {
   width: 52px;
+  font-size: 18px;
+  font-weight: 600;
   text-align: center;
-  font-size: 15px;
+  background: transparent;
   border: 0;
-  border-left: 1px solid var(--c-line);
-  border-right: 1px solid var(--c-line);
+  border-left: 1.5px solid #c9cbc5;
+  border-right: 1.5px solid #c9cbc5;
   -moz-appearance: textfield;
 }
 .qty input::-webkit-outer-spin-button, .qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }

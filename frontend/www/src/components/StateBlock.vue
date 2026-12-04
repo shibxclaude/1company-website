@@ -9,29 +9,28 @@ defineEmits(['retry'])
 </script>
 
 <template>
-  <div v-if="loading" class="state" role="status"><span class="spinner" aria-hidden="true" />加载中…</div>
+  <div v-if="loading" class="state" role="status">
+    <span class="dots" aria-hidden="true"><i /><i /><i /></span>加载中…
+  </div>
   <div v-else-if="error" class="state error" role="alert">
     <p>{{ error }}</p>
-    <button type="button" @click="$emit('retry')">重试</button>
+    <button type="button" class="btn btn--sm" @click="$emit('retry')">重新加载</button>
   </div>
-  <div v-else-if="empty" class="state">{{ emptyText }}</div>
+  <div v-else-if="empty" class="state empty">
+    <p>{{ emptyText }}</p>
+    <slot name="empty" />
+  </div>
   <slot v-else />
 </template>
 
 <style scoped>
-.state { padding: 60px 16px; text-align: center; color: #999; font-size: 15px; }
-.error { color: #c0392b; }
-.error button { margin-top: 12px; padding: 6px 22px; color: #fff; background: var(--c-brand); border: 0; border-radius: var(--radius-sm); }
-.spinner {
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  margin-right: 8px;
-  vertical-align: -3px;
-  border: 2px solid #cfe9ff;
-  border-top-color: var(--c-brand);
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
+.state { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 72px var(--gutter); font-size: 16px; color: var(--c-text-2); text-align: center; }
+.error { color: var(--c-danger); }
+/* 加载：一段线路上依次亮起的三个站点 */
+.dots { position: relative; display: flex; gap: 22px; }
+.dots::before { content: ''; position: absolute; left: 4px; right: 4px; top: 6px; height: 3px; background: #c9cbc5; }
+.dots i { position: relative; width: 15px; height: 15px; background: #fff; border: 3px solid var(--c-ink); border-radius: 50%; animation: stop 1.2s infinite; }
+.dots i:nth-child(2) { animation-delay: 0.2s; }
+.dots i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes stop { 0%, 60%, 100% { background: #fff; } 20% { background: var(--c-ink); } }
 </style>

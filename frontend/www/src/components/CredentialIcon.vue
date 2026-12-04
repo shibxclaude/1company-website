@@ -1,35 +1,36 @@
 <script setup>
-// 公司资质图标（替代原图中的四个图标）
+// 公司资质图标：统一的墨线图标（2.5 线宽、圆角端点），不带颜色
 defineProps({ name: { type: String, required: true } })
 </script>
 
 <template>
-  <svg class="cred-icon" viewBox="0 0 64 64" width="56" height="56" aria-hidden="true">
-    <template v-if="name === 'building'">
-      <path d="M8 56V14l18-6v48z" fill="#0b1f3a" />
-      <path d="M28 56V22h14v34z" fill="#0b1f3a" />
-      <path d="M44 56V32h12v24z" fill="none" stroke="#0b1f3a" stroke-width="3" />
-      <g fill="#fff"><rect x="13" y="18" width="4" height="4" /><rect x="19" y="18" width="4" height="4" /><rect x="13" y="26" width="4" height="4" /><rect x="19" y="26" width="4" height="4" /><rect x="13" y="34" width="4" height="4" /><rect x="19" y="34" width="4" height="4" /><rect x="32" y="28" width="3" height="3" /><rect x="37" y="28" width="3" height="3" /><rect x="32" y="35" width="3" height="3" /><rect x="37" y="35" width="3" height="3" /></g>
-    </template>
-    <template v-else-if="name === 'certificate'">
-      <rect x="8" y="6" width="40" height="48" rx="4" fill="none" stroke="#ffaa2c" stroke-width="4" />
-      <path d="M16 18h24M16 27h16M16 36h10" stroke="#1d5bff" stroke-width="4" stroke-linecap="round" />
-      <circle cx="44" cy="42" r="9" fill="#fff" stroke="#1d5bff" stroke-width="4" />
-      <path d="M39 50l-3 10 8-4 8 4-3-10" fill="none" stroke="#1d5bff" stroke-width="3" />
-    </template>
-    <template v-else-if="name === 'stack'">
-      <path d="M32 6l24 12-24 12L8 18z" fill="none" stroke="#0b1f3a" stroke-width="4" stroke-linejoin="round" />
-      <path d="M8 30l24 12 24-12M8 42l24 12 24-12" fill="none" stroke="#0b1f3a" stroke-width="4" stroke-linejoin="round" />
-      <path d="M26 16l12 4" stroke="#ffaa2c" stroke-width="3" />
-    </template>
-    <template v-else>
-      <circle cx="32" cy="26" r="20" fill="#1d5bff" />
-      <path d="M32 14l4 9 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#fff" />
-      <path d="M18 40l-6 18 10-4 5 8 5-14M46 40l6 18-10-4-5 8-5-14" fill="#1d5bff" />
-    </template>
+  <svg class="cred-icon" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
+    <!-- 高新技术企业：楼宇 -->
+    <g v-if="name === 'building'">
+      <path d="M8 42V12l16-5v35M24 42V18h14v24M4 42h40" />
+      <path d="M14 16v2M18 16v2M14 23v2M18 23v2M14 30v2M18 30v2M30 24v2M30 31v2" />
+    </g>
+    <!-- 商标证书：证书 + 印章 -->
+    <g v-else-if="name === 'certificate'">
+      <path d="M30 40H8V6h28v14" />
+      <path d="M14 14h16M14 21h10M14 28h6" />
+      <circle cx="35" cy="30" r="7" />
+      <path d="M31 36l-2 8 6-3 6 3-2-8" />
+    </g>
+    <!-- 软件著作权：叠层 -->
+    <g v-else-if="name === 'stack'">
+      <path d="M24 6l18 9-18 9-18-9z" />
+      <path d="M6 24l18 9 18-9M6 33l18 9 18-9" />
+    </g>
+    <!-- 技术专利：奖章 -->
+    <g v-else>
+      <circle cx="24" cy="19" r="12" />
+      <path d="M24 12l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5-3.7-3.4 5-.6z" />
+      <path d="M17 29l-4 14 6-3 4 5 1-5M31 29l4 14-6-3-4 5" />
+    </g>
   </svg>
 </template>
 
 <style scoped>
-.cred-icon { display: block; }
+.cred-icon { display: block; flex: none; fill: none; stroke: var(--c-ink); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 </style>

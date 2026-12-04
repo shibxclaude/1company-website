@@ -41,27 +41,24 @@ useSeo({
     <PageBanner :title="news?.title || '新闻动态'" :parent="{ label: '新闻动态', to: '/news' }" />
     <StateBlock :loading="!news && !error" :error="error" @retry="load">
       <article v-if="news" class="news">
-        <p class="meta"><time>{{ news.publishedAt }}</time></p>
+        <p class="meta">发布时间 <time>{{ news.publishedAt }}</time></p>
         <div class="rich" v-html="news.content" />
-        <p class="back"><RouterLink to="/news">‹ 返回新闻列表</RouterLink></p>
+        <p class="back"><RouterLink to="/news" class="text-link">返回新闻列表</RouterLink></p>
       </article>
     </StateBlock>
   </template>
 </template>
 
 <style scoped>
-.news { max-width: 900px; margin: 0 auto; padding: 24px 16px 0; }
-.crumbs { display: flex; gap: 6px; font-size: 14px; color: #999; }
-.crumbs a:hover { color: var(--c-primary); }
-.title { margin-top: 20px; font-size: 26px; line-height: 1.4; text-align: center; }
-.meta { font-size: 13px; color: var(--c-text-3); padding-bottom: 18px; border-bottom: 1px solid var(--c-line); }
-.rich { margin-top: 22px; font-size: 16px; line-height: 2; color: #444; overflow-wrap: anywhere; }
-.rich :deep(p) { margin-bottom: 14px; }
-.rich :deep(img) { display: block; max-width: 100%; height: auto; margin: 14px auto; }
-.rich :deep(h2), .rich :deep(h3) { margin: 22px 0 10px; font-size: 18px; }
+.news { max-width: var(--wide-w); margin: 0 auto; padding: 0 var(--gutter) 96px; }
+.meta { padding-bottom: 14px; font-size: 14px; color: var(--c-text-2); border-bottom: var(--stroke-line) solid var(--c-ink); }
+.rich { max-width: 780px; margin-top: 28px; font-size: 17px; line-height: 1.95; color: var(--c-text); overflow-wrap: anywhere; }
+.rich :deep(p) { margin-bottom: 16px; }
+.rich :deep(img) { display: block; max-width: 100%; height: auto; margin: 16px 0; }
+.rich :deep(h2), .rich :deep(h3) { margin: 28px 0 12px; font-size: 20px; }
 .rich :deep(ul) { margin-left: 1.4em; list-style: disc; }
 .rich :deep(ol) { margin-left: 1.4em; list-style: decimal; }
-.back { margin-top: 30px; }
-.back a { color: var(--c-primary); }
-@media (max-width: 599px) { .title { font-size: 21px; } .rich { font-size: 15px; } }
+.rich :deep(a) { color: var(--c-link); text-decoration: underline; }
+.back { margin-top: 40px; font-size: 15px; }
+@media (max-width: 599px) { .rich { font-size: 16px; } }
 </style>

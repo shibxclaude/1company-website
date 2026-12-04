@@ -53,23 +53,31 @@ async function submit() {
 <template>
   <AuthCard title="注册账号">
     <form novalidate @submit.prevent="submit">
-      <label class="field"><span>手机号</span><input v-model="form.phone" type="tel" maxlength="11" inputmode="numeric" autocomplete="tel" /></label>
+      <label class="field"><span>手机号</span><input v-model="form.phone" class="input" type="tel" maxlength="11" inputmode="numeric" autocomplete="tel" /></label>
       <label class="field">
         <span>验证码</span>
         <span class="code-row">
-          <input v-model="form.code" maxlength="6" inputmode="numeric" autocomplete="one-time-code" />
-          <button type="button" :disabled="sms.countdown.value > 0 || sms.sending.value" @click="sendCode">
+          <input v-model="form.code" class="input" maxlength="6" inputmode="numeric" autocomplete="one-time-code" />
+          <button type="button" class="btn btn--ghost" :disabled="sms.countdown.value > 0 || sms.sending.value" @click="sendCode">
             {{ sms.countdown.value > 0 ? `${sms.countdown.value} 秒后重发` : '获取验证码' }}
           </button>
         </span>
       </label>
-      <p v-if="sms.mockCode.value" class="mock-hint">模拟短信模式，验证码：{{ sms.mockCode.value }}</p>
-      <label class="field"><span>设置密码</span><input v-model="form.password" type="password" maxlength="32" autocomplete="new-password" placeholder="8-32 位，含字母和数字" /></label>
-      <label class="field"><span>确认密码</span><input v-model="form.password2" type="password" maxlength="32" autocomplete="new-password" /></label>
-      <label class="field"><span>账号（选填，可用于密码登录）</span><input v-model="form.username" maxlength="20" autocomplete="username" /></label>
-      <label class="agree"><input v-model="form.agreed" type="checkbox" /> 我已阅读并同意 <RouterLink to="/agreement/privacy" target="_blank">《隐私政策》</RouterLink></label>
-      <p v-if="error" class="err" role="alert">{{ error }}</p>
-      <button type="submit" class="submit" :disabled="loading">{{ loading ? '提交中…' : '注册并登录' }}</button>
+      <p v-if="sms.mockCode.value" class="mock-hint">模拟短信模式，验证码：<span class="num">{{ sms.mockCode.value }}</span></p>
+      <label class="field">
+        <span>设置密码</span>
+        <input v-model="form.password" class="input" type="password" maxlength="32" autocomplete="new-password" aria-describedby="pwd-rule" />
+        <small id="pwd-rule" class="rule">8-32 位，需同时包含字母和数字</small>
+      </label>
+      <label class="field"><span>确认密码</span><input v-model="form.password2" class="input" type="password" maxlength="32" autocomplete="new-password" /></label>
+      <label class="field">
+        <span>账号（选填，可用于密码登录）</span>
+        <input v-model="form.username" class="input" maxlength="20" autocomplete="username" aria-describedby="user-rule" />
+        <small id="user-rule" class="rule">以字母开头，4-20 位字母、数字或下划线</small>
+      </label>
+      <label class="agree"><input v-model="form.agreed" type="checkbox" class="check" /> <span>我已阅读并同意 <RouterLink to="/agreement/privacy" target="_blank" class="text-link">《隐私政策》</RouterLink></span></label>
+      <p v-if="error" class="err alert" role="alert">{{ error }}</p>
+      <button type="submit" class="btn btn--block submit" :disabled="loading">{{ loading ? '提交中…' : '注册并登录' }}</button>
     </form>
     <div class="links">
       <RouterLink :to="{ path: '/user/login', query: $route.query }">已有账号，去登录</RouterLink>
@@ -78,6 +86,7 @@ async function submit() {
 </template>
 
 <style scoped>
-.agree { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; font-size: 13px; color: #555; }
-.agree a { color: var(--c-brand); }
+.rule { display: block; margin-top: 6px; font-size: 13px; color: var(--c-text-3); }
+.agree { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: var(--c-text-2); cursor: pointer; }
+.agree .check { margin-top: 2px; }
 </style>

@@ -12,7 +12,7 @@ const siteMap = nav
   <footer class="site-footer">
     <div class="top">
       <div class="brand">
-        <img class="logo" src="/images/topLeft.png" alt="一零科技" width="120" height="60" loading="lazy" />
+        <img class="logo" src="/images/logo-ink.png" alt="一零科技" width="150" height="42" loading="lazy" />
         <p>{{ company.description }}</p>
       </div>
 
@@ -32,7 +32,7 @@ const siteMap = nav
       <div class="col contact">
         <h2>联系我们</h2>
         <a :href="`tel:${company.phone}`" class="phone num">{{ company.phoneDisplay }}</a>
-        <p>{{ company.address }}</p>
+        <p class="addr">{{ company.address }}</p>
         <div class="qrcodes">
           <figure><img src="/images/ewm.png" alt="联系我们二维码" width="136" height="157" loading="lazy" /><figcaption>联系试用</figcaption></figure>
           <figure><img src="/images/gzh.png" alt="公众号二维码" width="165" height="161" loading="lazy" /><figcaption>关注公众号</figcaption></figure>
@@ -53,24 +53,32 @@ const siteMap = nav
 </template>
 
 <style scoped>
-.site-footer { background: #081830; color: var(--c-on-dark-2); font-size: 14px; }
+/* 页脚是线网的终点：顶部一条墨黑主干，下面是站务信息 */
+.site-footer {
+  font-size: 15px;
+  color: var(--c-text-2);
+  background: #ecede8;
+  border-top: var(--stroke-trunk) solid var(--c-ink);
+}
 .top {
   display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr 1.4fr;
+  grid-template-columns: 1.5fr 1fr 1fr 1.4fr;
   gap: 40px;
   max-width: var(--wide-w);
   margin: 0 auto;
-  padding: 56px 24px 40px;
+  padding: 56px var(--gutter) 44px;
 }
-.logo { display: block; width: 104px; height: 52px; }
-.brand p { margin-top: 14px; max-width: 24em; line-height: 1.8; }
-.col { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
-.col h2 { margin-bottom: 6px; font-size: 14px; font-weight: 600; color: #fff; }
-.col a:hover { color: #fff; }
-.phone { font-size: 24px; font-weight: 600; color: #fff; letter-spacing: 0.02em; }
-.qrcodes { display: flex; gap: 12px; margin-top: 6px; }
-.qrcodes figure { margin: 0; text-align: center; font-size: 12px; }
-.qrcodes img { display: block; width: 76px; height: 76px; object-fit: cover; border-radius: var(--radius-sm); background: #fff; padding: 3px; }
+.logo { display: block; width: 150px; height: 42px; }
+.brand p { margin-top: 18px; max-width: 24em; line-height: 1.8; }
+.col { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.col h2 { margin-bottom: 8px; font-size: 15px; font-weight: 700; color: var(--c-ink); }
+.col a { color: var(--c-ink); }
+.col a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.phone { font-size: 30px; font-weight: 700; line-height: 1.2; letter-spacing: 0.01em; }
+.addr { font-size: 14px; }
+.qrcodes { display: flex; gap: 14px; margin-top: 8px; }
+.qrcodes figure { margin: 0; font-size: 13px; text-align: center; }
+.qrcodes img { display: block; width: 84px; height: 84px; padding: 4px; object-fit: cover; background: #fff; border: 1.5px solid var(--c-ink); }
 .qrcodes figcaption { margin-top: 4px; }
 .bottom {
   display: flex;
@@ -79,22 +87,22 @@ const siteMap = nav
   gap: 8px 24px;
   max-width: var(--wide-w);
   margin: 0 auto;
-  padding: 18px 24px;
-  border-top: 1px solid var(--c-line-dark);
-  font-size: 13px;
+  padding: 18px var(--gutter) calc(18px + env(safe-area-inset-bottom));
+  font-size: 14px;
+  border-top: 1px solid #c9cbc5;
 }
 .beian { display: flex; flex-wrap: wrap; gap: 8px 20px; }
-.beian a { display: inline-flex; align-items: center; gap: 6px; }
-.beian a:hover { color: #fff; }
-.icp { color: var(--c-on-dark); text-decoration: underline; text-underline-offset: 3px; }
+.beian a { display: inline-flex; align-items: center; gap: 6px; color: var(--c-ink); }
+.beian a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.icp { text-decoration: underline; text-underline-offset: 4px; }
 .beian img { width: 16px; height: 18px; }
 
-@media (max-width: 991px) {
+@media (max-width: 1023px) {
   .top { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 599px) {
-  .top { grid-template-columns: 1fr 1fr; gap: 28px 16px; padding: 40px 16px 28px; }
+  .top { gap: 32px 16px; padding: 44px var(--gutter) 32px; }
   .brand, .contact { grid-column: 1 / -1; }
-  .bottom { padding: 16px; flex-direction: column; }
+  .bottom { flex-direction: column; }
 }
 </style>

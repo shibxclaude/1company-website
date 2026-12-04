@@ -22,10 +22,10 @@ useSeo({
 
 <template>
   <PageBanner title="常见问题" subtitle="关于一零科技产品与服务的常见疑问。" />
-  <section class="section">
+  <section class="faq">
     <div class="faq-list">
       <div v-for="(f, i) in faqs" :key="i" class="faq-item" :class="{ active: open === i }">
-        <h3>
+        <h2>
           <button
             :id="`faq-q-${i}`"
             type="button"
@@ -34,60 +34,56 @@ useSeo({
             :aria-controls="`faq-a-${i}`"
             @click="toggle(i)"
           >
-            <span>{{ f.q }}</span>
-            <span class="arrow" aria-hidden="true">▼</span>
+            <span class="q-no num" aria-hidden="true">Q{{ i + 1 }}</span>
+            <span class="q-text">{{ f.q }}</span>
+            <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" /></svg>
           </button>
-        </h3>
+        </h2>
         <div :id="`faq-a-${i}`" class="faq-answer" role="region" :aria-labelledby="`faq-q-${i}`">
           <p>{{ f.a }}</p>
         </div>
       </div>
       <p class="faq-contact">
-        还有其他问题？欢迎 <a :href="`tel:${company.phone}`">电话咨询</a> 或通过官网联系我们的团队
+        还有其他问题？欢迎致电 <a :href="`tel:${company.phone}`" class="num">{{ company.phoneDisplay }}</a>，与方案工程师直接沟通。
       </p>
     </div>
   </section>
 </template>
 
 <style scoped>
-.faq-list { max-width: 960px; margin: 0 auto; padding: 0 16px; }
-.faq-item {
-  margin-bottom: 16px;
-  overflow: hidden;
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-  transition: box-shadow 0.3s;
-}
-.faq-item:hover { box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1); }
+.faq { max-width: var(--wide-w); margin: 0 auto; padding: 0 var(--gutter) 96px; }
+.faq-list { max-width: 920px; border-top: var(--stroke-line) solid var(--c-ink); }
+.faq-item { border-bottom: 1px solid var(--c-line); }
 .faq-question {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 48px 1fr 24px;
   align-items: center;
+  gap: 12px;
   width: 100%;
-  padding: 20px 28px;
-  font-size: 17px;
-  font-weight: 600;
-  color: var(--c-faq-title);
+  min-height: 72px;
+  padding: 18px 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
   text-align: left;
   background: none;
   border: 0;
 }
-.faq-question:hover { background: #f8faff; }
-.arrow { flex: none; margin-left: 16px; font-size: 14px; color: var(--c-faq-accent); transition: transform 0.3s; }
+.faq-question:hover .q-text { text-decoration: underline; text-underline-offset: 5px; }
+.q-no { font-size: 18px; font-weight: 700; color: var(--c-text-3); }
+.active .q-no { color: var(--c-ink); }
+.arrow { width: 18px; height: 18px; fill: none; stroke: var(--c-ink); stroke-width: 2; transition: transform 0.3s var(--ease-out); }
 .active .arrow { transform: rotate(180deg); }
 /* 用 grid-template-rows 0fr→1fr 做高度动画，答案再长也不会被截断 */
-.faq-answer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.4s ease; }
-.faq-answer > p { overflow: hidden; padding: 0 28px; font-size: 15px; line-height: 1.7; color: #444; }
+.faq-answer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s var(--ease-out); }
+.faq-answer > p { overflow: hidden; padding: 0 36px 0 60px; font-size: 16px; line-height: 1.85; color: var(--c-text-2); }
 .active .faq-answer { grid-template-rows: 1fr; }
 .active .faq-answer > p { padding-bottom: 24px; }
-.faq-contact { padding: 24px 0 8px; font-size: 15px; color: #666; text-align: center; }
-.faq-contact a { font-weight: 600; color: var(--c-faq-accent); }
-.faq-contact a:hover { text-decoration: underline; }
-@media (max-width: 768px) {
-  .faq-question { padding: 16px 20px; font-size: 15px; }
-  .faq-answer > p { padding: 0 20px; font-size: 14px; }
-  .active .faq-answer > p { padding-bottom: 18px; }
-  .faq-contact { font-size: 14px; }
+.faq-contact { padding-top: 32px; font-size: 16px; color: var(--c-text-2); }
+.faq-contact a { font-size: 1.2em; font-weight: 700; color: var(--c-ink); text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 767px) {
+  .faq-question { grid-template-columns: 36px 1fr 20px; font-size: 16px; }
+  .q-no { font-size: 16px; }
+  .faq-answer > p { padding: 0 0 0 48px; font-size: 15px; }
 }
 </style>

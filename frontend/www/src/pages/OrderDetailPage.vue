@@ -58,54 +58,57 @@ onMounted(load)
 
 <template>
   <div class="page">
-    <p class="back"><RouterLink to="/user/orders">‹ 我的订单</RouterLink></p>
+    <p class="back"><RouterLink to="/user/orders" class="text-link">返回我的订单</RouterLink></p>
     <StateBlock :loading="loading" :error="error" @retry="load">
       <template v-if="order">
-        <section class="card">
+        <section class="panel head-panel">
           <div class="head">
             <div>
-              <h1>{{ order.statusLabel }}</h1>
-              <p class="no">订单号 {{ order.orderNo }}　下单时间 {{ order.createdAt }}</p>
+              <h1 class="display">{{ order.statusLabel }}</h1>
+              <p class="no-line">订单号 <span class="no">{{ order.orderNo }}</span>　下单时间 <time>{{ order.createdAt }}</time></p>
             </div>
             <div class="ops">
               <template v-if="order.status === 'PENDING_PAY'">
-                <RouterLink :to="payLink" class="pay">去支付</RouterLink>
-                <button type="button" class="cancel" :disabled="cancelling" @click="cancel">取消订单</button>
+                <RouterLink :to="payLink" class="btn">去支付</RouterLink>
+                <button type="button" class="btn btn--ghost cancel" :disabled="cancelling" @click="cancel">{{ cancelling ? '取消中…' : '取消订单' }}</button>
               </template>
             </div>
           </div>
-          <p v-if="order.status === 'CANCELLED'" class="cancelled">订单已取消：{{ order.cancelReason }}（{{ order.cancelledAt }}）</p>
+          <p v-if="order.status === 'CANCELLED'" class="cancelled">订单已取消：{{ order.cancelReason }}（<time>{{ order.cancelledAt }}</time>）</p>
           <p v-else-if="order.status === 'REFUNDED'" class="cancelled">订单已全额退款 {{ money(order.refundedAmount) }}，款项已原路退回您的支付账户，一般 1-3 个工作日到账。</p>
+          <!-- 订单进度：四站线路，已到达的站点涂实 -->
           <ol v-else class="steps">
-            <li v-for="([s, l], i) in STEPS" :key="s" :class="{ done: i <= stepIndex }">{{ l }}</li>
+            <li v-for="([s, l], i) in STEPS" :key="s" :class="{ done: i <= stepIndex, here: i === stepIndex }">{{ l }}</li>
           </ol>
         </section>
 
-        <section class="card">
+        <section class="panel">
           <h2>订单明细</h2>
           <p class="sol">
             <RouterLink v-if="order.solutionSlug" :to="`/solutions/${order.solutionSlug}`">{{ order.solutionName }}</RouterLink>
             <span v-else>{{ order.solutionName }}</span>
           </p>
-          <table>
-            <thead><tr><th>项目</th><th class="num">单价</th><th class="num">数量</th><th class="num">小计</th></tr></thead>
-            <tbody>
-              <tr v-for="i in order.items" :key="i.itemName">
-                <td>{{ i.itemName }}<small>{{ i.itemType === 'VERSION' ? '版本' : '增值服务' }}</small></td>
-                <td class="num">{{ money(i.unitPrice) }}/{{ i.unit }}</td>
-                <td class="num">{{ i.quantity }}</td>
-                <td class="num">{{ money(i.amount) }}</td>
-              </tr>
-            </tbody>
-          </table>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th scope="col">项目</th><th scope="col" class="r">单价</th><th scope="col" class="r">数量</th><th scope="col" class="r">小计</th></tr></thead>
+              <tbody>
+                <tr v-for="i in order.items" :key="i.itemName">
+                  <td>{{ i.itemName }}<small>{{ i.itemType === 'VERSION' ? '版本' : '增值服务' }}</small></td>
+                  <td class="r money">{{ money(i.unitPrice) }}/{{ i.unit }}</td>
+                  <td class="r num">{{ i.quantity }}</td>
+                  <td class="r money">{{ money(i.amount) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
           <p class="total">
-            订单金额 <strong>{{ money(order.totalAmount) }}</strong>
+            订单金额 <strong class="money">{{ money(order.totalAmount) }}</strong>
             <span v-if="Number(order.refundedAmount) > 0" class="refunded">（已退款 {{ money(order.refundedAmount) }}）</span>
           </p>
-          <p v-if="order.paidAt" class="paid">支付时间 {{ order.paidAt }}　支付方式 {{ order.payChannel === 'MOCK' ? '模拟支付' : '微信支付' }}</p>
+          <p v-if="order.paidAt" class="paid">支付时间 <time>{{ order.paidAt }}</time>　支付方式 {{ order.payChannel === 'MOCK' ? '模拟支付' : '微信支付' }}</p>
         </section>
 
-        <section class="card">
+        <section class="panel">
           <h2>服务进度</h2>
           <ul class="logs">
             <li v-for="(l, i) in [...order.logs].reverse()" :key="i">
@@ -116,18 +119,18 @@ onMounted(load)
           </ul>
         </section>
 
-        <section class="card two">
+        <section class="panel two">
           <div>
             <h2>联系人</h2>
-            <p>{{ order.contactName }}　{{ order.contactPhone }}</p>
+            <p>{{ order.contactName }}　<span class="num">{{ order.contactPhone }}</span></p>
             <p>{{ order.contactEmail }}</p>
             <p v-if="order.companyName">{{ order.companyName }}</p>
             <p v-if="order.remark" class="remark">备注：{{ order.remark }}</p>
           </div>
           <div>
             <h2>电子协议</h2>
-            <p><RouterLink to="/agreement/purchase" target="_blank">《产品购买服务协议》</RouterLink>（{{ order.agreementVersion }}，下单时已同意）</p>
-            <p><RouterLink to="/agreement/privacy" target="_blank">《隐私政策》</RouterLink></p>
+            <p><RouterLink to="/agreement/purchase" target="_blank" class="text-link">《产品购买服务协议》</RouterLink>（{{ order.agreementVersion }}，下单时已同意）</p>
+            <p><RouterLink to="/agreement/privacy" target="_blank" class="text-link">《隐私政策》</RouterLink></p>
           </div>
         </section>
       </template>
@@ -136,61 +139,46 @@ onMounted(load)
 </template>
 
 <style scoped>
-.page { max-width: 960px; margin: 0 auto; padding: 110px 16px 0; }
-.back { margin-bottom: 12px; font-size: 14px; }
-.back a { color: var(--c-brand); }
-.card { margin-bottom: 16px; padding: 20px 24px; background: #fff; border: 1px solid var(--c-line); border-radius: 8px; }
-.card h2 { margin-bottom: 12px; font-size: 16px; }
+.page { max-width: 1000px; margin: 0 auto; padding: 32px var(--gutter) 96px; }
+.back { margin-bottom: 20px; font-size: 15px; }
+.panel { margin-bottom: 20px; padding: 24px 28px; background: var(--c-surface); border: 1.5px solid var(--c-ink); }
+.head-panel { border-top-width: var(--stroke-trunk); }
+.panel h2 { margin-bottom: 14px; font-size: 18px; }
 .head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.head h1 { font-size: 22px; }
-.no { margin-top: 6px; font-size: 13px; color: #888; }
+.head h1 { font-size: var(--fs-2xl); }
+.no-line { margin-top: 8px; font-size: 14px; color: var(--c-text-2); }
+.no { font-weight: 600; color: var(--c-ink); }
 .ops { display: flex; gap: 10px; align-items: center; }
-.pay { padding: 8px 22px; color: #fff; background: var(--c-brand); border-radius: var(--radius-sm); }
-.cancel { padding: 8px 18px; color: #666; background: #fff; border: 1px solid #ddd; border-radius: var(--radius-sm); }
-.steps { display: flex; margin-top: 22px; counter-reset: s; }
-.steps li { flex: 1; position: relative; padding-top: 30px; text-align: center; font-size: 13px; color: #aaa; }
-.steps li::before {
-  counter-increment: s;
-  content: counter(s);
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 22px;
-  height: 22px;
-  margin-left: -11px;
-  line-height: 22px;
-  color: #fff;
-  background: #ccc;
-  border-radius: 50%;
-  z-index: 1;
-}
-.steps li::after { content: ''; position: absolute; top: 10px; left: -50%; width: 100%; height: 2px; background: #e5e5e5; }
-.steps li:first-child::after { display: none; }
-.steps li.done { color: var(--c-brand); }
-.steps li.done::before { background: var(--c-brand); }
-.steps li.done::after { background: var(--c-brand); }
-.cancelled { margin-top: 12px; font-size: 14px; color: #999; }
-.sol { margin-bottom: 8px; font-weight: 600; }
-.sol a { color: var(--c-brand); }
-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th, td { padding: 9px 6px; text-align: left; border-bottom: 1px solid #f0f0f0; }
-th { font-weight: 500; color: #888; }
-td small { margin-left: 6px; font-size: 12px; color: #999; }
-.num { text-align: right; white-space: nowrap; }
-.total { margin-top: 12px; text-align: right; }
-.total strong { font-size: 20px; color: var(--c-price); }
-.paid { margin-top: 4px; text-align: right; font-size: 13px; color: #888; }
-.logs li { display: grid; grid-template-columns: 150px 100px 1fr; gap: 8px; padding: 8px 0; font-size: 14px; border-bottom: 1px dashed #eee; }
-.logs time { color: #999; }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.two p { font-size: 14px; line-height: 1.9; color: #555; }
-.two a { color: var(--c-brand); }
-.remark { color: #888 !important; }
-@media (max-width: 991px) { .page { padding-top: 80px; } }
+.steps { position: relative; display: flex; margin-top: 28px; }
+.steps::before { content: ''; position: absolute; left: 10px; right: 10px; top: 8px; height: 5px; background: #c9cbc5; }
+.steps li { position: relative; z-index: 1; display: flex; flex: 1; flex-direction: column; align-items: center; gap: 8px; font-size: 14px; color: var(--c-text-3); }
+.steps li:first-child { align-items: flex-start; }
+.steps li:last-child { align-items: flex-end; }
+.steps li::before { content: ''; width: 21px; height: 21px; background: #fff; border: 4px solid #c9cbc5; border-radius: 50%; }
+.steps li.done { color: var(--c-ink); font-weight: 600; }
+.steps li.done::before { border-color: var(--c-ink); }
+.steps li.here::before { background: var(--c-ink); box-shadow: 0 0 0 3px var(--c-surface), 0 0 0 5px var(--c-ink); }
+/* 已到达的路段涂成墨线 */
+.steps li.done:not(:first-child)::after { content: ''; position: absolute; top: 8px; right: 50%; width: 100%; height: 5px; background: var(--c-ink); z-index: -1; }
+.steps li.done:last-child::after { right: 10px; }
+.cancelled { margin-top: 14px; font-size: 15px; color: var(--c-text-2); }
+.sol { margin-bottom: 12px; font-size: 17px; font-weight: 700; }
+.sol a { text-decoration: underline; text-underline-offset: 4px; }
+.table-wrap { border-top-width: var(--stroke-rule); }
+td small { margin-left: 8px; font-size: 13px; color: var(--c-text-2); }
+.total { display: flex; align-items: baseline; justify-content: flex-end; flex-wrap: wrap; gap: 4px 12px; margin-top: 16px; font-size: 15px; font-weight: 600; }
+.total strong { font-size: 26px; }
+.paid { margin-top: 6px; text-align: right; font-size: 14px; color: var(--c-text-2); }
+.logs li { display: grid; grid-template-columns: 170px 110px 1fr; gap: 8px; padding: 10px 0; font-size: 15px; border-bottom: 1px solid var(--c-line); }
+.logs time { color: var(--c-text-2); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.two p { font-size: 15px; line-height: 1.9; color: var(--c-text); }
+.remark { color: var(--c-text-2) !important; }
+.refunded { font-size: 14px; color: var(--c-danger); }
 @media (max-width: 599px) {
-  .card { padding: 16px; }
+  .panel { padding: 18px 16px; }
   .logs li { grid-template-columns: 1fr; gap: 2px; }
   .two { grid-template-columns: 1fr; }
+  .steps li { font-size: 13px; }
 }
-.refunded { color: #d03050; font-size: 14px; margin-left: 4px; }
 </style>

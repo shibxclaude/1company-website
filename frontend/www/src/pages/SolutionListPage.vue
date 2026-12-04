@@ -5,6 +5,8 @@ import { useRoute, useRouter } from 'vue-router'
 import PageBanner from '../components/PageBanner.vue'
 import PriceTag from '../components/PriceTag.vue'
 import StateBlock from '../components/StateBlock.vue'
+import LineBadge from '../components/LineBadge.vue'
+import { lineOf } from '../utils/lines.js'
 import { useSeo } from '../composables/useSeo.js'
 import { useCatalogStore } from '../stores/catalog.js'
 import { useSiteStore } from '../stores/site.js'
@@ -20,7 +22,8 @@ const keyword = ref(typeof route.query.q === 'string' ? route.query.q : '')
 
 const list = computed(() => {
   const kw = keyword.value.trim().toLowerCase()
-  return catalog.solutions.filter(
+  // 线路编号按完整列表分配，筛选后编号不变
+  return catalog.solutions.map((s, i) => ({ ...s, line: lineOf(i) })).filter(
     (s) =>
       (!active.value || s.categoryCode === active.value) &&
       (!kw || [s.name, s.subtitle, s.summary].some((t) => t && t.toLowerCase().includes(kw))),
@@ -46,18 +49,16 @@ useSeo({
 
 <template>
   <PageBanner title="解决方案" subtitle="深入公安、政务与城市治理的实战场景。价格公开透明，支持在线下单、微信扫码支付。" />
-  <section class="section">
-
+  <section class="list-section">
     <div class="toolbar">
-      <div class="tabs" role="tablist" aria-label="分类">
-        <button type="button" role="tab" :aria-selected="active === ''" :class="{ on: active === '' }" @click="active = ''">全部</button>
+      <div class="segments" role="tablist" aria-label="分类">
+        <button type="button" role="tab" :aria-selected="active === ''" @click="active = ''">全部</button>
         <button
           v-for="c in catalog.categories"
           :key="c.code"
           type="button"
           role="tab"
           :aria-selected="active === c.code"
-          :class="{ on: active === c.code }"
           @click="active = c.code"
         >
           {{ c.name }}
@@ -65,7 +66,8 @@ useSeo({
       </div>
       <label class="search">
         <span class="sr-only">搜索解决方案</span>
-        <input v-model="keyword" type="search" placeholder="搜索解决方案" maxlength="30" />
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" /><path d="M13 13l5 5" /></svg>
+        <input v-model="keyword" type="search" class="input" placeholder="搜索方案名称或简介" maxlength="30" />
       </label>
     </div>
 
@@ -73,104 +75,87 @@ useSeo({
       :loading="!catalog.solutions.length && !catalog.error"
       :error="!catalog.solutions.length ? catalog.error || '' : ''"
       :empty="!list.length"
-      empty-text="没有找到匹配的解决方案"
+      :empty-text="keyword.trim() ? `没有找到包含「${keyword.trim()}」的解决方案` : '该分类下暂无解决方案'"
       @retry="catalog.loadList({ force: true })"
     >
+      <template #empty>
+        <button type="button" class="btn btn--ghost btn--sm" @click="active = ''; keyword = ''">查看全部解决方案</button>
+      </template>
       <ul class="grid">
-        <li v-for="s in list" :key="s.slug" class="card">
-          <RouterLink :to="`/solutions/${s.slug}`" class="cover">
-            <img :src="s.mainImage" :alt="s.name" width="380" height="244" loading="lazy" />
-            <span v-if="s.recommended === 1" class="badge">推荐</span>
+        <li v-for="s in list" :key="s.slug" class="card" :style="{ '--lc': s.line.color }">
+          <RouterLink :to="`/solutions/${s.slug}`" class="cover" tabindex="-1" aria-hidden="true">
+            <img :src="s.mainImage" alt="" width="380" height="244" loading="lazy" />
           </RouterLink>
           <div class="body">
-            <span class="cat">{{ s.categoryName }}</span>
+            <p class="meta">
+              <LineBadge :line="s.line" />
+              <span>{{ s.categoryName }}</span>
+              <span v-if="s.recommended === 1" class="rec">推荐</span>
+            </p>
             <h3><RouterLink :to="`/solutions/${s.slug}`">{{ s.name }}</RouterLink></h3>
             <p class="summary">{{ s.summary }}</p>
             <div class="foot">
               <PriceTag :price="s.minPrice" :original-price="s.multipleVersions ? null : s.minOriginalPrice" :unit="s.priceUnit" :from="s.multipleVersions" />
               <div class="actions">
                 <RouterLink :to="`/solutions/${s.slug}`" class="detail">详情</RouterLink>
-                <RouterLink :to="`/solutions/${s.slug}#buy`" class="buy">{{ site.shopEnabled ? '立即购买' : '咨询购买' }}</RouterLink>
+                <RouterLink :to="`/solutions/${s.slug}#buy`" class="btn btn--sm">{{ site.shopEnabled ? '立即购买' : '咨询购买' }}</RouterLink>
               </div>
             </div>
           </div>
         </li>
       </ul>
     </StateBlock>
-    <p class="price-link"><RouterLink to="/price">查看价格公示（全部版本与增值服务价目）</RouterLink></p>
+    <p class="price-link"><RouterLink to="/price" class="text-link">查看价格公示（全部版本与增值服务价目）</RouterLink></p>
   </section>
 </template>
 
 <style scoped>
+.list-section { max-width: var(--wide-w); margin: 0 auto; padding: 0 var(--gutter) 96px; }
 .toolbar {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  max-width: var(--wide-w);
-  margin: -10px auto 30px;
-  padding: 0 16px;
+  padding: 16px 0;
+  margin-bottom: 32px;
+  border-top: var(--stroke-line) solid var(--c-ink);
+  border-bottom: 1px solid var(--c-line);
 }
-.tabs { display: flex; flex-wrap: wrap; gap: 10px; }
-.tabs button {
-  min-width: 96px;
-  padding: 8px 20px;
-  font-size: 15px;
-  color: #333;
-  background: #fff;
-  border: 1px solid #ddd;
-  border-radius: var(--radius-sm);
-}
-.tabs button.on { color: #fff; background: var(--c-brand); border-color: var(--c-brand); }
-.search input {
-  width: 240px;
-  height: 38px;
-  padding: 0 16px;
-  font-size: 14px;
-  border: 1px solid #ddd;
-  border-radius: var(--radius-sm);
-  outline: none;
-}
-.search input:focus { border-color: var(--c-brand); }
+.search { position: relative; display: block; width: 280px; }
+.search svg { position: absolute; left: 12px; top: 50%; width: 18px; height: 18px; margin-top: -9px; fill: none; stroke: var(--c-text-2); stroke-width: 2; pointer-events: none; }
+.search .input { min-height: 40px; padding-left: 38px; font-size: 15px; }
 .grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 28px;
-  max-width: var(--wide-w);
-  margin: 0 auto;
-  padding: 0 16px;
+  gap: 40px 28px;
 }
-.card {
-  display: flex;
-  flex-direction: column;
+/* 卡片：图片顶边是这条线路的颜色 */
+.card { display: flex; flex-direction: column; }
+.cover {
+  position: relative;
+  display: block;
+  aspect-ratio: 380 / 244;
   overflow: hidden;
-  background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-  transition: box-shadow 0.3s, transform 0.3s;
+  background: #e2e4de;
+  border-top: var(--stroke-line) solid var(--lc);
 }
-.card:hover { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14); transform: translateY(-2px); }
-.cover { position: relative; display: block; aspect-ratio: 380 / 244; overflow: hidden; background: #c9d6ea; }
-.cover img { width: 100%; height: 100%; object-fit: cover; }
-.badge { position: absolute; top: 10px; left: 10px; padding: 2px 10px; font-size: 12px; color: #fff; background: var(--c-brand); border-radius: 3px; }
-.body { display: flex; flex: 1; flex-direction: column; padding: 16px 20px 20px; }
-.cat { font-size: 12px; color: var(--c-primary); }
-.body h3 { margin-top: 4px; font-size: 18px; line-height: 1.4; }
-.body h3 a:hover { color: var(--c-primary); }
-.summary { flex: 1; margin: 10px 0 16px; font-size: 14px; line-height: 1.8; color: var(--c-text-body); }
-.foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.actions { display: flex; gap: 8px; }
-.detail, .buy { padding: 6px 16px; font-size: 14px; border-radius: var(--radius-sm); white-space: nowrap; }
-.detail { color: var(--c-brand); border: 1px solid var(--c-brand); }
-.buy { color: #fff; background: var(--c-brand); }
-.buy:hover { background: var(--c-brand-strong); }
-.price-link { margin-top: 30px; text-align: center; }
-.price-link a { color: var(--c-primary); }
-@media (max-width: 991px) { .grid { grid-template-columns: repeat(2, 1fr); gap: 20px; } }
-@media (max-width: 599px) {
-  .grid { grid-template-columns: 1fr; }
-  .tabs button { min-width: 0; padding: 6px 14px; font-size: 14px; }
-  .search, .search input { width: 100%; }
+.cover img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s var(--ease-out); }
+.card:hover .cover img { transform: scale(1.03); }
+.body { display: flex; flex: 1; flex-direction: column; padding-top: 16px; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 14px; color: var(--c-text-2); }
+.rec { padding: 0 6px; font-size: 13px; font-weight: 600; line-height: 22px; color: var(--c-ink); border: 1.5px solid var(--c-ink); border-radius: var(--radius-sm); }
+.body h3 { margin-top: 10px; font-size: 20px; line-height: 1.4; }
+.body h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.summary { flex: 1; margin: 8px 0 18px; font-size: 15px; line-height: 1.75; color: var(--c-text-2); }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 14px; border-top: 1px solid var(--c-line); }
+.actions { display: flex; align-items: center; gap: 14px; }
+.detail { font-size: 15px; font-weight: 600; color: var(--c-ink); text-decoration: underline; text-underline-offset: 4px; }
+.price-link { margin-top: 48px; font-size: 15px; }
+@media (max-width: 1023px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 639px) {
+  .grid { grid-template-columns: 1fr; gap: 36px; }
+  .search { width: 100%; }
+  .search .input { font-size: 16px; }
 }
 </style>

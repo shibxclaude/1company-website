@@ -38,7 +38,7 @@ useSeo({ title: '新闻动态', description: '一零科技新闻动态：公司�
 
 <template>
   <PageBanner title="新闻动态" subtitle="公司新闻与项目进展。" />
-  <section class="section">
+  <section class="news-section">
     <StateBlock
       :loading="!store.loaded && (loading || !error)"
       :error="!store.list.length ? error : ''"
@@ -49,33 +49,37 @@ useSeo({ title: '新闻动态', description: '一零科技新闻动态：公司�
       <ul class="list">
         <li v-for="n in store.list" :key="n.id">
           <RouterLink :to="`/news/${n.id}`" class="item">
-            <img v-if="n.cover" :src="n.cover" :alt="n.title" loading="lazy" class="cover" />
+            <time :datetime="day(n.publishedAt)" class="date">{{ day(n.publishedAt) }}</time>
             <div class="txt">
-              <h3><span v-if="n.top" class="top">置顶</span>{{ n.title }}</h3>
+              <h2><span v-if="n.top" class="top">置顶</span>{{ n.title }}</h2>
               <p v-if="n.summary">{{ n.summary }}</p>
-              <time :datetime="day(n.publishedAt)">{{ day(n.publishedAt) }}</time>
             </div>
+            <img v-if="n.cover" :src="n.cover" alt="" loading="lazy" class="cover" width="200" height="128" />
           </RouterLink>
         </li>
       </ul>
       <p v-if="store.list.length < store.total" class="more">
-        <button type="button" :disabled="loading" @click="load(store.page + 1)">{{ loading ? '加载中…' : '加载更多' }}</button>
+        <button type="button" class="btn btn--ghost" :disabled="loading" @click="load(store.page + 1)">{{ loading ? '加载中…' : '加载更多' }}</button>
       </p>
     </StateBlock>
   </section>
 </template>
 
 <style scoped>
-.list { max-width: 960px; margin: 0 auto; padding: 0 16px; }
-.item { display: flex; gap: 20px; padding: 20px 0; border-bottom: 1px solid #eee; }
-.item:hover h3 { color: var(--c-primary); }
-.cover { flex: none; width: 200px; height: 128px; object-fit: cover; border-radius: 6px; }
-.txt { flex: 1; min-width: 0; }
-h3 { font-size: 18px; line-height: 1.5; transition: color 0.2s; }
-.top { margin-right: 8px; padding: 1px 6px; font-size: 12px; color: #fff; background: var(--c-brand); border-radius: 3px; vertical-align: 2px; }
-.txt p { margin-top: 8px; font-size: 14px; line-height: 1.8; color: #777; }
-time { display: block; margin-top: 8px; font-size: 13px; color: #aaa; }
-.more { margin-top: 24px; text-align: center; }
-.more button { padding: 8px 30px; color: var(--c-brand); background: #fff; border: 1px solid var(--c-brand); border-radius: var(--radius-sm); }
-@media (max-width: 599px) { .cover { width: 110px; height: 72px; } h3 { font-size: 16px; } }
+.news-section { max-width: var(--wide-w); margin: 0 auto; padding: 0 var(--gutter) 96px; }
+.list { max-width: 980px; border-top: var(--stroke-line) solid var(--c-ink); }
+.item { display: grid; grid-template-columns: 120px 1fr auto; gap: 24px; align-items: start; padding: 24px 0; border-bottom: 1px solid var(--c-line); }
+.item:hover h2 { text-decoration: underline; text-underline-offset: 5px; }
+.date { padding-top: 3px; font-size: 17px; font-weight: 600; color: var(--c-text-2); }
+.txt { min-width: 0; }
+h2 { font-size: 19px; line-height: 1.5; }
+.top { margin-right: 8px; padding: 0 6px; font-size: 13px; line-height: 22px; color: var(--c-on-ink); background: var(--c-ink); border-radius: var(--radius-sm); vertical-align: 2px; }
+.txt p { margin-top: 8px; font-size: 15px; line-height: 1.8; color: var(--c-text-2); }
+.cover { width: 200px; height: 128px; object-fit: cover; background: #e2e4de; }
+.more { margin-top: 32px; }
+@media (max-width: 767px) {
+  .item { grid-template-columns: 1fr; gap: 8px; }
+  .cover { grid-row: 1; width: 100%; height: auto; aspect-ratio: 200 / 128; }
+  h2 { font-size: 17px; }
+}
 </style>

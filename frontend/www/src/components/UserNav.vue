@@ -12,8 +12,8 @@ function logout() {
 
 <template>
   <div class="user-nav">
-    <span class="hello">{{ user.user ? `您好，${user.user.nickname || user.user.phone}` : '用户中心' }}</span>
-    <nav>
+    <h1 class="hello display">{{ user.user ? `您好，${user.user.nickname || user.user.phone}` : '用户中心' }}</h1>
+    <nav aria-label="用户中心">
       <RouterLink to="/user/orders">我的订单</RouterLink>
       <button v-if="user.loggedIn" type="button" @click="logout">退出登录</button>
     </nav>
@@ -21,10 +21,19 @@ function logout() {
 </template>
 
 <style scoped>
-.user-nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
-.hello { font-size: 18px; font-weight: 600; }
-nav { display: flex; gap: 16px; align-items: center; font-size: 14px; }
-nav a { color: var(--c-brand); }
-nav button { padding: 0; font-size: 14px; color: #999; background: none; border: 0; }
-nav button:hover { color: var(--c-price); }
+.user-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-bottom: 28px;
+  padding-bottom: 14px;
+  border-bottom: var(--stroke-line) solid var(--c-ink);
+}
+.hello { font-size: var(--fs-2xl); line-height: 1.2; overflow-wrap: anywhere; }
+nav { display: flex; gap: 20px; align-items: center; font-size: 15px; }
+nav a { font-weight: 600; color: var(--c-ink); text-decoration: underline; text-underline-offset: 4px; }
+nav button { min-height: 40px; padding: 0; font-size: 15px; color: var(--c-text-2); background: none; border: 0; }
+nav button:hover { color: var(--c-danger); }
 </style>
