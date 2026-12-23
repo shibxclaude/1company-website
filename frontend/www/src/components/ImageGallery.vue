@@ -54,34 +54,34 @@ function onTouchEnd(e) {
   position: relative;
   aspect-ratio: 14 / 9;
   overflow: hidden;
-  background: #f2f4f7;
-  border-radius: 8px;
+  background: var(--c-raise);
+  border-radius: var(--radius);
 }
 .stage img { width: 100%; height: 100%; object-fit: contain; }
 .nav {
   position: absolute;
   top: 50%;
-  width: 36px;
+  width: 44px;
   height: 52px;
   margin-top: -26px;
   font-size: 30px;
   line-height: 1;
-  color: #fff;
-  background: rgba(0, 0, 0, 0.35);
+  color: var(--c-white);
+  background: var(--c-scrim);
   border: 0;
 }
 .prev { left: 0; border-radius: 0 6px 6px 0; }
-.next { right: 0; border-radius: 6px 0 0 6px; }
-.nav:hover { background: rgba(0, 0, 0, 0.55); }
+.next { right: 0; border-radius: var(--radius) 0 0 6px; }
+.nav:hover { background: var(--c-bg); }
 .counter {
   position: absolute;
   right: 10px;
   bottom: 10px;
   padding: 2px 10px;
   font-size: 12px;
-  color: #fff;
-  background: rgba(0, 0, 0, 0.45);
-  border-radius: 10px;
+  color: var(--c-white);
+  background: var(--c-scrim);
+  border-radius: var(--radius-sm);
 }
 .thumbs { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; }
 .thumbs button {
@@ -90,9 +90,9 @@ function onTouchEnd(e) {
   height: 48px;
   padding: 0;
   overflow: hidden;
-  background: #f2f4f7;
+  background: var(--c-raise);
   border: 2px solid transparent;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 .thumbs button.on { border-color: var(--c-brand); }
 .thumbs img { width: 100%; height: 100%; object-fit: cover; }

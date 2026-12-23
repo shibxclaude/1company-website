@@ -27,23 +27,10 @@ useSeo({
 </template>
 
 <style scoped>
-.intro { max-width: 940px; margin: 0 auto; padding: 0 16px; }
-.intro p { max-width: 42em; font-size: 17px; line-height: 2; color: var(--c-text); }
+.intro { max-width: var(--wide-w); margin: 0 auto; padding: 0 var(--gutter); }
+.intro p { max-width: var(--measure); font-size: 17px; line-height: 2; color: var(--c-text-2); }
 .intro p + p { margin-top: 12px; }
-.creds {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 24px;
-  max-width: 940px;
-  margin: 60px auto 0;
-  padding: 0 16px;
-  text-align: center;
-}
-.creds { border-top: 1px solid var(--c-line); padding-top: 36px; }
-.creds li { display: flex; flex-direction: column; align-items: center; gap: 14px; font-size: 18px; font-weight: 600; color: var(--c-ink); }
-@media (max-width: 767px) {
-  .intro p { font-size: 15px; line-height: 2; }
-  .creds { grid-template-columns: repeat(2, 1fr); margin-top: 36px; }
-  .creds li { font-size: 16px; }
-}
+.creds { max-width: var(--wide-w); margin: 0 auto; padding: 0 var(--gutter); display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 24px; margin-top: 64px; }
+.creds li { display: flex; align-items: center; gap: 16px; padding-top: 24px; font-size: var(--fs-md); font-weight: 500; border-top: 1px solid var(--c-line); }
+@media (max-width: 767px) { .intro p { font-size: var(--fs-md); line-height: 1.9; } .creds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

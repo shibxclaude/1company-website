@@ -23,7 +23,6 @@ useSeo({
 </template>
 
 <style scoped>
-.figure { max-width: var(--wide-w); margin: 40px auto 0; padding: 0 24px; }
-.figure img { display: block; width: 100%; border: 1px solid var(--c-line); border-radius: var(--radius); }
-@media (max-width: 767px) { .figure { margin-top: 24px; padding: 0 16px; } }
+.figure { max-width: var(--wide-w); margin: 0 auto; padding: 48px var(--gutter) 0; }
+.figure img { display: block; width: 100%; background: var(--c-white); border: 1px solid var(--c-line); border-radius: var(--radius); }
 </style>

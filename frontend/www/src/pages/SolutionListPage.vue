@@ -109,68 +109,68 @@ useSeo({
   align-items: center;
   gap: 16px;
   max-width: var(--wide-w);
-  margin: -10px auto 30px;
-  padding: 0 16px;
+  margin: 0 auto 32px;
+  padding: 0 var(--gutter);
 }
-.tabs { display: flex; flex-wrap: wrap; gap: 10px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs button:hover { color: var(--c-text); }
 .tabs button {
-  min-width: 96px;
-  padding: 8px 20px;
-  font-size: 15px;
-  color: #333;
-  background: #fff;
-  border: 1px solid #ddd;
+  min-width: 88px;
+  min-height: 44px;
+  padding: 0 20px;
+  color: var(--c-text-2);
+  background: var(--c-raise);
+  border: 1px solid var(--c-line);
   border-radius: var(--radius-sm);
 }
-.tabs button.on { color: #fff; background: var(--c-brand); border-color: var(--c-brand); }
+.tabs button.on { color: var(--c-on-brand); background: var(--c-brand); border-color: var(--c-brand); }
 .search input {
   width: 240px;
-  height: 38px;
+  height: 44px;
   padding: 0 16px;
   font-size: 14px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--c-field-line);
   border-radius: var(--radius-sm);
-  outline: none;
 }
 .search input:focus { border-color: var(--c-brand); }
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 28px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 24px;
   max-width: var(--wide-w);
   margin: 0 auto;
-  padding: 0 16px;
+  padding: 0 var(--gutter);
 }
 .card {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-  transition: box-shadow 0.3s, transform 0.3s;
+  background: var(--c-panel);
+  border-radius: var(--radius);
+  border: 1px solid var(--c-line);
+  transition: border-color 0.15s ease-out;
 }
-.card:hover { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14); transform: translateY(-2px); }
-.cover { position: relative; display: block; aspect-ratio: 380 / 244; overflow: hidden; background: #c9d6ea; }
+.card:hover { border-color: var(--c-line-2); }
+.cover img { filter: saturate(0.55) brightness(0.85); transition: filter 0.2s ease-out; }
+.card:hover .cover img { filter: none; }
+.cover { position: relative; display: block; aspect-ratio: 380 / 244; overflow: hidden; background: var(--c-raise); }
 .cover img { width: 100%; height: 100%; object-fit: cover; }
-.badge { position: absolute; top: 10px; left: 10px; padding: 2px 10px; font-size: 12px; color: #fff; background: var(--c-brand); border-radius: 3px; }
+.badge { position: absolute; top: 10px; left: 10px; padding: 2px 10px; font-size: 12px; color: var(--c-on-brand); background: var(--c-brand); border-radius: var(--radius-sm); }
 .body { display: flex; flex: 1; flex-direction: column; padding: 16px 20px 20px; }
-.cat { font-size: 12px; color: var(--c-primary); }
+.cat { font-size: 13px; color: var(--c-text-3); }
 .body h3 { margin-top: 4px; font-size: 18px; line-height: 1.4; }
-.body h3 a:hover { color: var(--c-primary); }
-.summary { flex: 1; margin: 10px 0 16px; font-size: 14px; line-height: 1.8; color: var(--c-text-body); }
+.body h3 a:hover { color: var(--c-brand); }
+.summary { flex: 1; margin: 10px 0 16px; font-size: 14px; line-height: 1.8; color: var(--c-text-2); }
 .foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .actions { display: flex; gap: 8px; }
-.detail, .buy { padding: 6px 16px; font-size: 14px; border-radius: var(--radius-sm); white-space: nowrap; }
-.detail { color: var(--c-brand); border: 1px solid var(--c-brand); }
-.buy { color: #fff; background: var(--c-brand); }
+.detail, .buy { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; font-size: 14px; font-weight: 500; border-radius: var(--radius-sm); white-space: nowrap; }
+.detail { color: var(--c-text); background: var(--c-raise); box-shadow: inset 0 0 0 1px var(--c-line-2); }
+.buy { color: var(--c-on-brand); background: var(--c-brand); }
 .buy:hover { background: var(--c-brand-strong); }
-.price-link { margin-top: 30px; text-align: center; }
-.price-link a { color: var(--c-primary); }
-@media (max-width: 991px) { .grid { grid-template-columns: repeat(2, 1fr); gap: 20px; } }
+.price-link { max-width: var(--wide-w); margin: 32px auto 0; padding: 0 var(--gutter); }
+.price-link a { color: var(--c-brand); }
 @media (max-width: 599px) {
-  .grid { grid-template-columns: 1fr; }
-  .tabs button { min-width: 0; padding: 6px 14px; font-size: 14px; }
+  .tabs button { min-width: 0; padding: 0 14px; font-size: 14px; }
   .search, .search input { width: 100%; }
 }
 </style>

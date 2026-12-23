@@ -97,18 +97,13 @@ function select(id) {
 /* —— 三维舞台：紧接墨蓝页头，形成一整块深色面 —— */
 .eco {
   position: relative;
-  color: var(--c-on-dark);
-  background:
-    radial-gradient(60% 70% at 62% 45%, rgba(29, 91, 255, 0.22), transparent 70%),
-    linear-gradient(180deg, var(--c-ink-2) 0%, var(--c-ink) 38%, #081629 100%);
-  border-top: 1px solid var(--c-line-dark);
 }
 .eco-inner {
   display: grid;
   grid-template-columns: 248px 1fr;
-  max-width: 1360px;
+  max-width: var(--wide-w);
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 var(--gutter);
 }
 
 /* 左侧分层图例：自上而下对应场景中的高度，竖向虚线轴呼应原图左侧的分层标注 */
@@ -127,7 +122,7 @@ function select(id) {
   top: 48px;
   bottom: 48px;
   left: 0;
-  border-left: 1px dashed rgba(159, 176, 204, 0.35);
+  border-left: 1px solid var(--c-line);
 }
 .stratum {
   position: relative;
@@ -149,41 +144,38 @@ function select(id) {
   top: 21px;
   width: 9px;
   height: 9px;
-  border-radius: 50%;
   background: var(--c);
-  box-shadow: 0 0 0 4px rgba(11, 31, 58, 1), 0 0 12px var(--c);
+  box-shadow: 0 0 0 4px var(--c-bg);
 }
-.stratum:hover:not(:disabled) { background: rgba(255, 255, 255, 0.05); }
+.stratum:hover:not(:disabled) { background: var(--c-panel); }
 .stratum:disabled { cursor: default; }
-.stratum.is-on { background: rgba(255, 255, 255, 0.08); }
+.stratum.is-on { background: var(--c-raise); }
 .stratum.is-off { opacity: 0.45; }
-.stratum-name { font-size: var(--fs-md); font-weight: 600; color: #fff; }
-.stratum-count { font-size: var(--fs-xs); color: var(--c-on-dark-2); align-self: center; }
+.stratum-name { font-size: var(--fs-md); font-weight: 500; }
+.stratum-count { font-size: var(--fs-xs); color: var(--c-text-2); align-self: center; }
 .stratum-count b { margin-right: 2px; font-size: var(--fs-lg); font-weight: 600; color: var(--c); }
-.stratum-role { grid-column: 1 / -1; font-size: 13px; line-height: 1.6; color: var(--c-on-dark-2); }
+.stratum-role { grid-column: 1 / -1; font-size: 13px; line-height: 1.6; color: var(--c-text-2); }
 .reset {
   align-self: flex-start;
   margin: 10px 0 0 20px;
   padding: 6px 14px;
   font-size: var(--fs-sm);
-  color: #fff;
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  border-radius: 999px;
+  background: var(--c-raise);
+  border: 1px solid var(--c-line-2);
+  border-radius: var(--radius-sm);
 }
-.reset:hover { border-color: #fff; }
+.reset:hover { background: var(--c-raise-2); }
 
 .stage {
   position: relative;
   height: min(82vh, 780px);
   min-height: 520px;
-  margin-right: -24px;
 }
 .stage-note,
 .hint {
   position: absolute;
   font-size: var(--fs-xs);
-  color: var(--c-on-dark-2);
+  color: var(--c-text-2);
 }
 .stage-note { inset: 50% 0 auto; text-align: center; }
 .hint { right: 24px; bottom: 18px; pointer-events: none; }
@@ -193,11 +185,11 @@ function select(id) {
   width: calc(100% - 24px);
   height: calc(100% - 48px);
   object-fit: contain;
-  background: #fff;
+  background: var(--c-panel);
   border-radius: var(--radius);
 }
 /* —— 分层清单 —— */
-.ledger { max-width: var(--wide-w); margin: 0 auto; padding: 72px 24px 0; }
+.ledger { max-width: var(--wide-w); margin: 0 auto; padding: var(--section-gap) var(--gutter) 0; }
 .ledger-head {
   display: flex;
   flex-wrap: wrap;
@@ -214,9 +206,9 @@ function select(id) {
   grid-template-columns: 280px 1fr;
   gap: 16px 48px;
   padding: 28px 0;
-  border-top: 1px dashed var(--c-line);
+  border-top: 1px solid var(--c-line);
 }
-.row:last-child { border-bottom: 1px dashed var(--c-line); }
+.row:last-child { border-bottom: 1px solid var(--c-line); }
 .row-head h3 {
   display: flex;
   align-items: center;
@@ -228,15 +220,13 @@ function select(id) {
   content: '';
   width: 10px;
   height: 10px;
-  border-radius: 50%;
   background: var(--c);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 25%, transparent);
 }
 .row-head p { margin-top: 6px; font-size: var(--fs-sm); color: var(--c-text-2); max-width: 20em; }
 .group + .group { margin-top: 18px; }
 .group h4 { margin-bottom: 8px; font-size: var(--fs-sm); font-weight: 600; color: var(--c-text-3); }
 .group ul { display: flex; flex-wrap: wrap; gap: 8px 28px; }
-.group li { font-size: var(--fs-md); color: var(--c-ink); }
+.group li { font-size: var(--fs-md); color: var(--c-text); }
 
 @media (max-width: 1023px) {
   .eco-inner { grid-template-columns: 1fr; padding: 0; }
@@ -245,11 +235,11 @@ function select(id) {
     flex-direction: row;
     flex-wrap: wrap;
     gap: 8px;
-    padding: 0 16px 24px;
+    padding: 16px var(--gutter) 24px;
   }
   .strata::before { display: none; }
-  .stratum { display: flex; gap: 8px; padding: 8px 14px 8px 26px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; }
-  .stratum::before { left: 11px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; box-shadow: 0 0 8px var(--c); }
+  .stratum { display: flex; gap: 8px; padding: 8px 14px 8px 26px; border: 1px solid var(--c-line-2); min-height: 44px; align-items: center; }
+  .stratum::before { left: 11px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; box-shadow: none; }
   .stratum-name { font-size: var(--fs-sm); }
   .stratum-count b { font-size: var(--fs-sm); }
   .stratum-role { display: none; }
@@ -257,7 +247,6 @@ function select(id) {
   .stage { height: 72vh; min-height: 420px; max-height: 640px; margin-right: 0; }
   .stage-fallback { inset: 16px; width: calc(100% - 32px); height: calc(100% - 32px); }
   .hint { left: 16px; right: 16px; bottom: 10px; text-align: center; }
-  .ledger { padding: 48px 16px 0; }
   .row { grid-template-columns: 1fr; gap: 12px; padding: 22px 0; }
   .group ul { gap: 6px 20px; }
   .group li { font-size: var(--fs-sm); }

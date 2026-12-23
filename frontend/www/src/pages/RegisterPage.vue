@@ -78,6 +78,6 @@ async function submit() {
 </template>
 
 <style scoped>
-.agree { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; font-size: 13px; color: #555; }
+.agree { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; font-size: 13px; color: var(--c-text-2); }
 .agree a { color: var(--c-brand); }
 </style>

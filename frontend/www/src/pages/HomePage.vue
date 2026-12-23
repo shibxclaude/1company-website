@@ -3,9 +3,10 @@ import { computed } from 'vue'
 import EcoTreeHero from '../components/EcoTreeHero.vue'
 import SectionTitle from '../components/SectionTitle.vue'
 import PriceTag from '../components/PriceTag.vue'
+import PixelIcon from '../components/PixelIcon.vue'
 import { useSeo } from '../composables/useSeo.js'
 import { useCatalogStore } from '../stores/catalog.js'
-import { serviceAreas, company, SITE_URL } from '../data/site.js'
+import { serviceAreas, partners, company, SITE_URL } from '../data/site.js'
 import { useSiteStore } from '../stores/site.js'
 
 const site = useSiteStore()
@@ -66,7 +67,7 @@ useSeo({
     <SectionTitle highlight="服务领域" tip="应用数字化、智能化、信息化能力，覆盖政务、警务与智慧城市的主要场景" />
     <ul class="areas">
       <li v-for="a in serviceAreas" :key="a.name">
-        <img :src="a.icon" alt="" width="40" height="40" loading="lazy" />
+        <PixelIcon :name="a.pixel" />
         <span>{{ a.name }}</span>
       </li>
     </ul>
@@ -90,7 +91,7 @@ useSeo({
           <PriceTag :price="s.minPrice" :unit="s.priceUnit" :from="s.multipleVersions" />
           <div class="rec-actions">
             <RouterLink :to="`/solutions/${s.slug}`" class="link">了解详情</RouterLink>
-            <RouterLink :to="`/solutions/${s.slug}#buy`" class="buy">{{ site.shopEnabled ? '立即购买' : '咨询购买' }}</RouterLink>
+            <RouterLink :to="`/solutions/${s.slug}#buy`" class="btn btn-ghost">{{ site.shopEnabled ? '立即购买' : '咨询购买' }}</RouterLink>
           </div>
         </div>
       </li>
@@ -99,9 +100,9 @@ useSeo({
 
   <section class="section">
     <SectionTitle highlight="合作伙伴" tip="公安、政务、高校与云服务等领域的合作单位，按拼音排序，排名不分先后" />
-    <div class="partners">
-      <img src="/images/hezuo.png" alt="合作伙伴：公安部第一、二、三研究所，多省公安厅，清华大学、中国人民公安大学，阿里云、腾讯云、百度、京东，中国电信、中国移动、中国联通等" width="1920" height="611" loading="lazy" />
-    </div>
+    <ul class="partners">
+      <li v-for="p in partners" :key="p">{{ p }}</li>
+    </ul>
   </section>
 
   <section class="band">
@@ -116,144 +117,55 @@ useSeo({
 </template>
 
 <style scoped>
+.hero-inner, .areas, .recs, .partners, .band { max-width: var(--wide-w); margin: 0 auto; padding: 0 var(--gutter); }
+
 /* ---------- 首屏 ---------- */
-.hero {
-  position: relative;
-  overflow: hidden;
-  color: var(--c-on-dark);
-  background:
-    radial-gradient(1200px 600px at 85% 30%, rgba(29, 91, 255, 0.22), transparent 60%),
-    linear-gradient(160deg, var(--c-ink) 55%, var(--c-ink-2));
-}
-.hero-inner {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  align-items: center;
-  gap: 40px;
-  max-width: var(--wide-w);
-  margin: 0 auto;
-  padding: calc(var(--header-h) + 56px) 24px 64px;
-}
-.hero h1 {
-  font-size: var(--fs-hero);
-  line-height: 1.18;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: #fff;
-}
-.lede { margin-top: 20px; max-width: 30em; font-size: 17px; line-height: 1.8; color: var(--c-on-dark-2); }
+.hero-inner { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 40px 32px; padding-top: var(--page-top); }
+.hero h1 { font-size: var(--fs-hero); line-height: 1.25; }
+.lede { margin-top: 24px; max-width: 28em; font-size: 17px; line-height: 1.75; color: var(--c-text-2); }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
-.facts {
-  display: flex;
-  flex-wrap: wrap;
-  margin-top: 44px;
-  border-top: 1px solid var(--c-line-dark);
-}
-.facts > div { padding: 16px 28px 0 0; margin-right: 28px; border-right: 1px solid var(--c-line-dark); }
-.facts > div:last-child { border-right: 0; margin-right: 0; }
-.facts dt { font-size: 12px; color: var(--c-on-dark-2); }
-.facts dd { margin-top: 2px; font-size: 16px; color: #fff; }
-.facts dd.num, .facts dd .num { font-size: 22px; font-weight: 600; }
+.facts { display: flex; flex-wrap: wrap; gap: 16px 40px; margin-top: 48px; }
+.facts dt { font-size: 13px; color: var(--c-text-3); }
+.facts dd { margin-top: 2px; }
 .hero-map { min-width: 0; }
 
-/* ---------- 按钮 ---------- */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 46px;
-  padding: 0 24px;
-  font-size: 15px;
-  border-radius: var(--radius-sm);
-  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
-}
-.btn-primary { color: #fff; background: var(--c-brand); }
-.btn-primary:hover { background: var(--c-brand-strong); }
-.btn-ghost { color: #fff; border: 1px solid rgba(255, 255, 255, 0.35); }
-.btn-ghost:hover { border-color: #fff; }
-.btn .num { font-size: 17px; font-weight: 600; }
-
-/* ---------- 服务领域：细线分隔清单 ---------- */
-.areas {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  max-width: var(--wide-w);
-  margin: 0 auto;
-  padding: 0 24px;
-}
-.areas li {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 22px 20px 22px 0;
-  border-top: 1px solid var(--c-line);
-  font-size: var(--fs-md);
-  font-weight: 600;
-  color: var(--c-ink);
-}
-.areas img { flex: none; width: 40px; height: 40px; }
+/* ---------- 服务领域 ---------- */
+.areas { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 32px 24px; }
+.areas li { display: flex; align-items: center; gap: 16px; font-size: var(--fs-md); font-weight: 500; line-height: 1.4; }
 
 /* ---------- 解决方案目录 ---------- */
-.recs { max-width: var(--wide-w); margin: 0 auto; padding: 0 24px; }
-.rec {
-  display: grid;
-  grid-template-columns: 200px minmax(0, 1fr) auto;
-  gap: 28px;
-  align-items: center;
-  padding: 22px 0;
-  border-top: 1px solid var(--c-line);
-}
-.rec:last-child { border-bottom: 1px solid var(--c-line); }
-.rec-thumb { display: block; overflow: hidden; border-radius: var(--radius-sm); aspect-ratio: 200 / 128; background: #c9d6ea; }
-.rec-thumb img { width: 100%; height: 100%; object-fit: cover; }
-.rec-cat { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--c-text-3); }
-.rec-flag { padding: 0 6px; font-size: 12px; line-height: 20px; color: #8a5300; background: #fff1d9; border-radius: 3px; }
-.rec h3 { margin-top: 4px; font-size: var(--fs-lg); line-height: 1.4; }
+.recs { margin-top: -24px; }
+.rec { display: grid; grid-template-columns: 176px minmax(0, 1fr) auto; gap: 20px 28px; align-items: center; padding: 24px 0; border-bottom: 1px solid var(--c-line); }
+.rec-thumb { display: block; overflow: hidden; aspect-ratio: 176 / 112; border-radius: var(--radius-sm); background: var(--c-raise); }
+.rec-thumb img { width: 100%; height: 100%; object-fit: cover; filter: saturate(0.55) brightness(0.85); transition: filter 0.2s ease-out; }
+.rec:hover .rec-thumb img { filter: none; }
+.rec-cat { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--c-text-3); }
+.rec-flag { padding: 0 6px; font-size: 12px; line-height: 20px; color: var(--c-brand); border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px var(--c-brand); }
+.rec h3 { margin-top: 4px; font-size: var(--fs-lg); line-height: 1.45; }
 .rec h3 a:hover { color: var(--c-brand); }
-.rec-sum { margin-top: 6px; max-width: 40em; font-size: var(--fs-sm); color: var(--c-text-2); }
-.rec-side { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; min-width: 220px; }
-.rec-actions { display: flex; align-items: center; gap: 16px; }
-.link { font-size: var(--fs-sm); color: var(--c-brand); }
-.link:hover { text-decoration: underline; }
-.buy { padding: 8px 18px; font-size: var(--fs-sm); color: #fff; background: var(--c-brand); border-radius: var(--radius-sm); white-space: nowrap; }
-.buy:hover { background: var(--c-brand-strong); }
+.rec-sum { margin-top: 6px; max-width: 36em; font-size: var(--fs-sm); line-height: 1.75; color: var(--c-text-2); }
+.rec-side { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+.rec-actions { display: flex; align-items: center; gap: 20px; }
+.link { font-size: var(--fs-sm); line-height: 44px; color: var(--c-text-2); }
+.link:hover { color: var(--c-text); }
 
 /* ---------- 合作伙伴 ---------- */
-.partners { max-width: var(--wide-w); margin: 0 auto; padding: 0 24px; }
-.partners img { display: block; width: 100%; }
+.partners { columns: 4 210px; column-gap: 24px; font-size: 13px; line-height: 1.5; color: var(--c-text-2); }
+.partners li { padding: 5px 0; break-inside: avoid; }
 
 /* ---------- 咨询横幅 ---------- */
-.band { margin-bottom: -72px; background: var(--c-ink); color: var(--c-on-dark); }
-@media (max-width: 767px) { .band { margin-bottom: -48px; } }
-.band-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  flex-wrap: wrap;
-  max-width: var(--wide-w);
-  margin: 0 auto;
-  padding: 48px 24px;
-}
-.band h2 { font-size: var(--fs-xl); color: #fff; }
-.band p { margin-top: 6px; color: var(--c-on-dark-2); }
+.band { padding-top: var(--section-gap); }
+.band-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; padding: 32px; background: var(--c-panel); border: 1px solid var(--c-line); border-radius: var(--radius); }
+.band h2 { font-size: var(--fs-xl); line-height: 1.4; }
+.band p { margin-top: 8px; color: var(--c-text-2); }
 
-@media (max-width: 1099px) {
-  .hero-inner { grid-template-columns: 1fr; padding-top: calc(var(--header-h) + 40px); }
-  .hero-map { max-width: 640px; }
-  .areas { grid-template-columns: repeat(2, 1fr); }
-}
+@media (max-width: 991px) { .hero-inner { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 767px) {
-  .hero-inner { padding: calc(var(--header-h) + 28px) 16px 40px; gap: 24px; }
-  .lede { font-size: 15px; }
-  .facts > div { padding-right: 16px; margin-right: 16px; }
-  .areas, .recs, .partners { padding: 0 16px; }
-  .areas li { padding: 16px 8px 16px 0; font-size: 14px; gap: 10px; }
-  .areas img { width: 32px; height: 32px; }
-  .rec { grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: start; }
-  .rec-side { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; min-width: 0; }
-  .rec h3 { font-size: 16px; }
-  .rec-sum { display: none; }
-  .band-inner { padding: 36px 16px; }
+  .areas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
+  .areas li { gap: 10px; font-size: 15px; }
+  .rec { grid-template-columns: minmax(0, 1fr); }
+  .rec-thumb { aspect-ratio: 16 / 9; }
+  .rec-side { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+  .partners { columns: 2; column-gap: 16px; }
 }
 </style>

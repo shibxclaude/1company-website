@@ -31,11 +31,14 @@ function set(v) {
 </template>
 
 <style scoped>
-.qty { display: inline-flex; align-items: stretch; height: 34px; border: 1px solid var(--c-line); border-radius: 4px; overflow: hidden; }
-.qty button { width: 34px; font-size: 18px; color: #606266; background: #f5f7fa; border: 0; }
-.qty button:disabled { color: #c0c4cc; cursor: not-allowed; }
+.qty { display: inline-flex; align-items: stretch; height: 44px; border: 1px solid var(--c-field-line); border-radius: var(--radius-sm); overflow: hidden; }
+.qty button { width: 44px; font-size: 18px; background: var(--c-raise); border: 0; }
+.qty button:hover:not(:disabled) { background: var(--c-raise-2); }
+.qty button:disabled { color: var(--c-text-3); cursor: not-allowed; }
 .qty input {
-  width: 52px;
+  width: 48px;
+  font-family: var(--font-num);
+  background: transparent;
   text-align: center;
   font-size: 15px;
   border: 0;

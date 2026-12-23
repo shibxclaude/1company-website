@@ -1,58 +1,69 @@
 /*
- * 视觉规范：现代科技风（2026-11 改版）
- * 题材：公安 / 政务数据融合、物联网、"区域一张网"。
- * 墨蓝承载首屏与页脚，地图纸灰承载内容，政务蓝负责操作，信号琥珀只出现在数据点上。
+ * 视觉规范：深色工作台风格（2026-12 改版），说明见 docs/design/README.md。
+ * 令牌参考 Rune 官网（https://github.com/anomalyco/rune，MIT）：纯黑底、半透明细线、Geist 字体、唯一的冰蓝强调色。
+ * 组件里只使用这里的变量，不写裸色值。
  */
 :root {
-  /* 色板 */
-  --c-ink: #0b1f3a;          /* 深色面（首屏、页脚）、正文标题 */
-  --c-ink-2: #12305e;        /* 深色面的渐变端 */
-  --c-paper: #f3f6fa;        /* 内容区底色（地图纸） */
-  --c-surface: #ffffff;
-  --c-line: #dce3ee;         /* 细分隔线 */
-  --c-line-dark: rgba(255, 255, 255, 0.12);
-  --c-brand: #1d5bff;        /* 操作、链接 */
-  --c-brand-strong: #0f45d6;
-  --c-brand-soft: #e8efff;
-  --c-signal: #ffaa2c;       /* 数据点、轨迹 */
-  --c-price: #e8590c;        /* 价格 */
-  --c-text: #1a2b45;
-  --c-text-2: #4d5d77;
-  --c-text-3: #8492a8;
-  --c-on-dark: #e9eef7;
-  --c-on-dark-2: #9fb0cc;
-  --c-ok: #0f9d6b;
-  --c-danger: #d9363e;
+  color-scheme: dark;
 
-  /* 兼容旧变量名（各页面内仍在引用） */
-  --c-primary: var(--c-brand);
-  --c-heading-blue: var(--c-brand);
-  --c-section-alt: var(--c-paper);
-  --c-section: var(--c-surface);
-  --c-text-body: var(--c-text-2);
-  --c-text-muted: var(--c-text-3);
-  --c-nav-active: var(--c-signal);
-  --c-faq-accent: var(--c-brand);
-  --c-faq-title: var(--c-ink);
-  --c-nav-bg: var(--c-ink);
+  /* 底色与面板：越靠上越亮 */
+  --c-bg: #000;
+  --c-panel: #0a0a0a;         /* 卡片、购买面板 */
+  --c-raise: #141414;         /* 输入框、次要按钮、表头、当前项 */
+  --c-raise-2: #1f1f1f;       /* 悬停 */
+  --c-line: rgba(255, 255, 255, 0.1);
+  --c-line-2: rgba(255, 255, 255, 0.2);   /* 次要按钮描边 */
+  --c-field-line: rgba(255, 255, 255, 0.36); /* 输入框描边，对比度 ≥ 3:1 */
 
-  /* 字体：中文用系统黑体；数字、价格、坐标刻度用 Barlow Semi Condensed（自托管） */
-  --font-base: 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Hiragino Sans GB', 'Noto Sans CJK SC', system-ui, sans-serif;
-  --font-num: 'Barlow Semi Condensed', 'DIN Alternate', 'Bahnschrift', var(--font-base);
+  /* 文字：在 --c-raise 上对比度均 ≥ 4.5:1 */
+  --c-text: #ededed;
+  --c-text-2: #a3a3a3;
+  --c-text-3: #8a8a8a;
 
-  /* 字号阶梯（1.25） */
+  /* 强调色：操作、链接、当前项、合计金额 */
+  --c-brand: #52b0ff;
+  --c-brand-strong: #85c8ff;  /* 悬停 */
+  --c-brand-soft: rgba(82, 176, 255, 0.14);
+  --c-on-brand: #00131f;      /* 强调色上的文字 */
+  --c-price: var(--c-text);
+
+  /* 状态色 */
+  --c-ok: #3ecf8e;
+  --c-warn: #f0b429;
+  --c-warn-soft: rgba(240, 180, 41, 0.12);
+  --c-danger: #ff6b6b;
+  --c-danger-soft: rgba(255, 107, 107, 0.12);
+  --c-scrim: rgba(0, 0, 0, 0.7);  /* 图片上的按钮、标签底色 */
+  --c-white: #fff;            /* 二维码等必须白底的内容 */
+
+  /* 字体：西文与数字用 Geist / Geist Mono（自托管），中文用系统黑体 */
+  --font-base: 'Geist Variable', 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Noto Sans SC', system-ui, sans-serif;
+  --font-num: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, var(--font-base);
+
   --fs-xs: 12px;
   --fs-sm: 14px;
   --fs-md: 16px;
-  --fs-lg: 20px;
-  --fs-xl: 25px;
-  --fs-2xl: 31px;
-  --fs-3xl: 39px;
-  --fs-hero: clamp(32px, 4.6vw, 56px);
+  --fs-lg: 18px;
+  --fs-xl: 22px;
+  --fs-2xl: 24px;
+  --fs-3xl: clamp(28px, 3vw, 40px);
+  --fs-hero: clamp(36px, 4vw, 52px);
 
   --radius-sm: 4px;
   --radius: 8px;
-  --header-h: 68px;
-  --content-w: 1000px;
-  --wide-w: 1200px;
+
+  /* 框架：左侧固定导航 + 内容栏；窄屏时导航收为顶栏 */
+  --side-w: 264px;
+  --header-h: 0px;            /* 顶部被固定栏占用的高度 */
+  --gutter: 48px;
+  --page-top: 56px;
+  --section-gap: 96px;
+  --wide-w: 1176px;           /* 内容 1080 + 两侧留白 */
+  --measure: 44em;
+}
+@media (max-width: 1099px) {
+  :root { --side-w: 0px; --header-h: 60px; --page-top: 32px; }
+}
+@media (max-width: 767px) {
+  :root { --gutter: 20px; --section-gap: 64px; }
 }

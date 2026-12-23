@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute } from 'vue-router'
-import { nav as baseNav } from '../data/site.js'
+import { company, nav as baseNav } from '../data/site.js'
 import { useCatalogStore } from '../stores/catalog.js'
 import { useUserStore } from '../stores/user.js'
 import { useSiteStore } from '../stores/site.js'
@@ -38,7 +38,7 @@ watch(menuOpen, (open) => {
   <header class="site-header" :class="{ 'is-scrolled': scrolled, 'is-solid': route.meta.solidHeader }">
     <div class="bar">
       <RouterLink to="/" class="logo" aria-label="一零科技首页">
-        <img src="/images/topLeft.png" alt="一零科技" width="120" height="60" />
+        <img src="/images/logo.svg" alt="" width="40" height="26" />一零科技
       </RouterLink>
 
       <nav class="pc-nav" aria-label="主导航">
@@ -46,7 +46,6 @@ watch(menuOpen, (open) => {
           <li v-for="item in nav" :key="item.key" class="pc-item" :class="{ 'has-children': item.children }">
             <RouterLink :to="item.to" class="pc-link" :class="{ active: activeKey === item.key }">
               {{ item.label }}
-              <svg v-if="item.children" class="caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" /></svg>
             </RouterLink>
             <div v-if="item.children" class="dropdown">
               <RouterLink v-for="c in item.children" :key="c.to" :to="c.to">{{ c.label }}</RouterLink>
@@ -56,11 +55,11 @@ watch(menuOpen, (open) => {
       </nav>
 
       <div class="right">
-        <RouterLink to="/price" class="price-link">价格公示</RouterLink>
         <template v-if="site.shopEnabled">
           <RouterLink v-if="user.loggedIn" to="/user/orders" class="user-link">我的订单</RouterLink>
           <RouterLink v-else to="/user/login" class="user-link">登录 / 注册</RouterLink>
         </template>
+        <p class="side-phone">咨询电话<a class="num" :href="`tel:${company.phone}`">{{ company.phoneDisplay }}</a></p>
       </div>
 
       <button
@@ -71,13 +70,13 @@ watch(menuOpen, (open) => {
         aria-controls="mobile-menu"
         @click="menuOpen = true"
       >
-        <span /><span /><span />
+        菜单
       </button>
     </div>
 
     <div id="mobile-menu" class="mobile-menu" :class="{ open: menuOpen }" :aria-hidden="!menuOpen">
       <div class="m-top">
-        <img src="/images/topLeft.png" alt="一零科技" width="96" height="48" />
+        <span class="logo"><img src="/images/logo.svg" alt="" width="40" height="26" />一零科技</span>
         <button class="close-btn" type="button" aria-label="关闭菜单" @click="menuOpen = false">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" /></svg>
         </button>
@@ -93,148 +92,112 @@ watch(menuOpen, (open) => {
           </RouterLink>
         </li>
       </ul>
-      <a class="m-phone" href="tel:13699285133" :tabindex="menuOpen ? 0 : -1">咨询电话 <span class="num">136 9928 5133</span></a>
+      <a class="m-phone" :href="`tel:${company.phone}`" :tabindex="menuOpen ? 0 : -1">咨询电话 <span class="num">{{ company.phoneDisplay }}</span></a>
     </div>
   </header>
 </template>
 
 <style scoped>
+/* 宽屏：固定在左侧的导航栏，二级菜单常驻展开；窄屏：顶栏 + 全屏菜单 */
 .site-header {
   position: fixed;
-  inset: 0 0 auto 0;
+  inset: 0 auto 0 0;
   z-index: 100;
-  height: var(--header-h);
-  color: var(--c-on-dark);
-  border-bottom: 1px solid transparent;
-  transition: background-color 0.25s, border-color 0.25s;
+  width: var(--side-w);
+  background: var(--c-bg);
+  border-right: 1px solid var(--c-line);
 }
-.site-header.is-scrolled,
-.site-header.is-solid {
-  background: rgba(11, 31, 58, 0.94);
-  border-bottom-color: var(--c-line-dark);
-  backdrop-filter: saturate(160%) blur(10px);
-}
+.bar { display: flex; flex-direction: column; height: 100%; padding: 24px 12px; overflow-y: auto; scrollbar-width: none; }
+.bar::-webkit-scrollbar { display: none; }
+.logo { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 8px; font-size: 17px; font-weight: 600; }
+.logo img { display: block; width: 40px; height: 26px; }
 
-.bar {
+.pc-nav { margin-top: 16px; }
+.pc-link {
   display: flex;
   align-items: center;
-  gap: 24px;
-  height: 100%;
-  max-width: var(--wide-w);
-  margin: 0 auto;
-  padding: 0 24px;
+  min-height: 36px;
+  padding: 0 8px;
+  font-size: 14px;
+  border-radius: var(--radius-sm);
+  transition: background-color 0.15s ease-out;
 }
-.logo img { display: block; width: 104px; height: 52px; }
-
-.pc-nav { flex: 1; }
-.pc-nav ul { display: flex; justify-content: center; gap: 4px; }
-.pc-item { position: relative; }
-.pc-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: var(--header-h);
-  padding: 0 14px;
-  font-size: 15px;
-  color: var(--c-on-dark-2);
-  transition: color 0.2s;
-}
-.pc-link:hover, .pc-item:focus-within .pc-link { color: #fff; }
-.pc-link.active { color: #fff; box-shadow: inset 0 -2px 0 var(--c-signal); }
-.caret { width: 9px; height: 6px; fill: none; stroke: currentColor; stroke-width: 1.5; opacity: 0.7; }
-
-.dropdown {
-  position: absolute;
-  top: calc(100% - 6px);
-  left: 50%;
-  min-width: 220px;
-  padding: 8px;
-  background: #102a50;
-  border: 1px solid var(--c-line-dark);
-  border-radius: var(--radius);
-  box-shadow: 0 18px 40px rgba(3, 12, 30, 0.45);
-  opacity: 0;
-  visibility: hidden;
-  transform: translate(-50%, 6px);
-  transition: opacity 0.18s, transform 0.18s, visibility 0.18s;
-}
-.pc-item:hover .dropdown, .pc-item:focus-within .dropdown { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.pc-link:hover { background: var(--c-panel); }
+.pc-link.active { background: var(--c-raise); }
+.dropdown { margin: 2px 0 10px 8px; border-left: 1px solid var(--c-line); }
 .dropdown a {
   display: block;
-  padding: 8px 12px;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--c-on-dark-2);
-  border-radius: var(--radius-sm);
-  white-space: nowrap;
+  margin-left: -1px;
+  padding: 5px 4px 5px 13px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--c-text-2);
+  border-left: 2px solid transparent;
 }
-.dropdown a:hover, .dropdown a.router-link-exact-active { color: #fff; background: rgba(255, 255, 255, 0.07); }
+.dropdown a:hover { color: var(--c-text); }
+.dropdown a.router-link-exact-active { color: var(--c-brand); border-left-color: var(--c-brand); }
 
-.right { display: flex; align-items: center; gap: 18px; }
-.price-link { font-size: 14px; color: var(--c-on-dark-2); }
-.price-link:hover { color: #fff; }
+.right { margin: 20px 8px 0; padding-top: 20px; border-top: 1px solid var(--c-line); }
 .user-link {
-  padding: 7px 16px;
-  font-size: 14px;
-  color: #fff;
-  background: var(--c-brand);
-  border-radius: var(--radius-sm);
-  white-space: nowrap;
-  transition: background-color 0.2s;
-}
-.user-link:hover { background: var(--c-brand-strong); }
-
-.menu-btn {
-  display: none;
-  flex-direction: column;
-  justify-content: center;
-  gap: 5px;
-  width: 40px;
-  height: 40px;
-  margin-left: auto;
-  padding: 0 9px;
-  background: none;
-  border: 0;
-}
-.menu-btn span { display: block; height: 2px; background: #fff; border-radius: 1px; }
-
-.mobile-menu {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
   display: flex;
-  flex-direction: column;
-  padding: 0 24px 32px;
-  background: var(--c-ink);
-  transform: translateX(100%);
-  visibility: hidden;
-  transition: transform 0.35s ease, visibility 0.35s;
-  overflow-y: auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-bottom: 16px;
+  font-weight: 500;
+  background: var(--c-raise);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1px var(--c-line-2);
+  transition: background-color 0.15s ease-out;
 }
-.mobile-menu.open { transform: none; visibility: visible; }
-.m-top { display: flex; align-items: center; justify-content: space-between; height: var(--header-h); }
-.close-btn { width: 40px; height: 40px; padding: 10px; background: none; border: 0; }
-.close-btn svg { width: 20px; height: 20px; stroke: #fff; stroke-width: 2; }
-.mobile-menu ul { margin-top: 12px; }
-.mobile-menu li a {
-  display: block;
-  padding: 14px 0;
-  font-size: 18px;
-  color: var(--c-on-dark);
-  border-bottom: 1px solid var(--c-line-dark);
-}
-.mobile-menu li a.active { color: var(--c-signal); }
-.m-phone { margin-top: auto; padding-top: 24px; font-size: 14px; color: var(--c-on-dark-2); }
-.m-phone .num { font-size: 18px; color: #fff; }
+.user-link:hover { background: var(--c-raise-2); }
+.side-phone { font-size: 13px; color: var(--c-text-3); }
+.side-phone a { display: block; margin-top: 2px; font-size: 16px; font-weight: 500; color: var(--c-text); }
 
-@media (max-width: 1199px) {
-  .pc-link { padding: 0 10px; font-size: 14px; }
-  .price-link { display: none; }
-}
-@media (max-width: 991px) {
+.menu-btn, .mobile-menu { display: none; }
+
+@media (max-width: 1099px) {
+  .site-header { inset: 0 0 auto 0; width: auto; height: var(--header-h); border-right: 0; border-bottom: 1px solid transparent; transition: border-color 0.2s; }
+  .site-header.is-scrolled, .site-header.is-solid { border-bottom-color: var(--c-line); }
+  .bar { flex-direction: row; align-items: center; justify-content: space-between; padding: 0 var(--gutter); }
+  .logo { padding: 0; }
   .pc-nav, .right { display: none; }
-  .menu-btn { display: flex; }
-  .bar { padding: 0 16px; }
-  .site-header { background: rgba(11, 31, 58, 0.94); border-bottom-color: var(--c-line-dark); }
+  .menu-btn, .close-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 64px;
+    height: 44px;
+    padding: 0 12px;
+    font-size: 14px;
+    font-weight: 500;
+    background: var(--c-raise);
+    border: 0;
+    border-radius: var(--radius-sm);
+    box-shadow: inset 0 0 0 1px var(--c-line-2);
+  }
+  .close-btn svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 2; }
+  .mobile-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    padding: 0 var(--gutter) calc(32px + env(safe-area-inset-bottom));
+    background: var(--c-bg);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: opacity 0.2s ease-out, transform 0.2s ease-out, visibility 0.2s;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .mobile-menu.open { opacity: 1; visibility: visible; transform: none; }
+  .m-top { display: flex; flex: none; align-items: center; justify-content: space-between; height: var(--header-h); }
+  .mobile-menu ul { margin-top: 12px; }
+  .mobile-menu li a { display: block; padding: 14px 0; font-size: 18px; border-bottom: 1px solid var(--c-line); }
+  .mobile-menu li a.active { color: var(--c-brand); }
+  .m-phone { margin-top: auto; padding-top: 24px; font-size: 14px; color: var(--c-text-2); }
+  .m-phone .num { font-size: 18px; color: var(--c-text); }
 }
 </style>

@@ -12,7 +12,7 @@ const siteMap = nav
   <footer class="site-footer">
     <div class="top">
       <div class="brand">
-        <img class="logo" src="/images/topLeft.png" alt="一零科技" width="120" height="60" loading="lazy" />
+        <img class="logo" src="/images/logo.svg" alt="一零科技" width="62" height="41" loading="lazy" />
         <p>{{ company.description }}</p>
       </div>
 
@@ -53,48 +53,27 @@ const siteMap = nav
 </template>
 
 <style scoped>
-.site-footer { background: #081830; color: var(--c-on-dark-2); font-size: 14px; }
-.top {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr 1.4fr;
-  gap: 40px;
-  max-width: var(--wide-w);
-  margin: 0 auto;
-  padding: 56px 24px 40px;
-}
-.logo { display: block; width: 104px; height: 52px; }
-.brand p { margin-top: 14px; max-width: 24em; line-height: 1.8; }
-.col { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
-.col h2 { margin-bottom: 6px; font-size: 14px; font-weight: 600; color: #fff; }
-.col a:hover { color: #fff; }
-.phone { font-size: 24px; font-weight: 600; color: #fff; letter-spacing: 0.02em; }
-.qrcodes { display: flex; gap: 12px; margin-top: 6px; }
-.qrcodes figure { margin: 0; text-align: center; font-size: 12px; }
-.qrcodes img { display: block; width: 76px; height: 76px; object-fit: cover; border-radius: var(--radius-sm); background: #fff; padding: 3px; }
-.qrcodes figcaption { margin-top: 4px; }
-.bottom {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  max-width: var(--wide-w);
-  margin: 0 auto;
-  padding: 18px 24px;
-  border-top: 1px solid var(--c-line-dark);
-  font-size: 13px;
-}
-.beian { display: flex; flex-wrap: wrap; gap: 8px 20px; }
-.beian a { display: inline-flex; align-items: center; gap: 6px; }
-.beian a:hover { color: #fff; }
-.icp { color: var(--c-on-dark); text-decoration: underline; text-underline-offset: 3px; }
-.beian img { width: 16px; height: 18px; }
-
-@media (max-width: 991px) {
-  .top { grid-template-columns: 1fr 1fr; }
-}
-@media (max-width: 599px) {
-  .top { grid-template-columns: 1fr 1fr; gap: 28px 16px; padding: 40px 16px 28px; }
-  .brand, .contact { grid-column: 1 / -1; }
-  .bottom { padding: 16px; flex-direction: column; }
-}
+.site-footer { font-size: 14px; color: var(--c-text-2); }
+.top, .bottom { max-width: var(--wide-w); margin: 0 auto; padding: 0 var(--gutter); }
+.top { position: relative; display: grid; grid-template-columns: 1.3fr 1fr 1fr 1.3fr; gap: 40px 32px; padding-top: 40px; }
+.top::before, .bottom::before { content: ''; display: block; position: absolute; top: 0; left: var(--gutter); right: var(--gutter); height: 1px; background: var(--c-line); }
+.logo { display: block; width: 62px; height: 41px; }
+.brand p { margin-top: 16px; max-width: 26em; font-size: 13px; line-height: 1.8; }
+.col { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.col h2 { margin-bottom: 6px; font-size: 13px; color: var(--c-text-3); }
+.col a { line-height: 30px; }
+.col a:hover { color: var(--c-text); }
+.col .phone { font-size: 20px; font-weight: 500; color: var(--c-text); }
+.contact p { font-size: 13px; }
+.qrcodes { display: flex; gap: 16px; margin-top: 12px; }
+.qrcodes figure { text-align: center; font-size: 12px; color: var(--c-text-3); }
+.qrcodes img { display: block; width: 84px; height: 84px; object-fit: contain; border-radius: var(--radius-sm); background: var(--c-white); }
+.qrcodes figcaption { margin-top: 6px; }
+.bottom { position: relative; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; margin-top: 40px; padding-top: 20px; padding-bottom: 32px; font-size: 13px; color: var(--c-text-3); }
+.beian { display: flex; flex-wrap: wrap; gap: 8px 20px; color: var(--c-text-2); }
+.beian a { display: inline-flex; align-items: center; gap: 6px; text-decoration: underline; text-decoration-color: var(--c-line-2); text-underline-offset: 3px; }
+.beian a:hover { color: var(--c-text); }
+.beian img { width: 14px; height: 16px; }
+@media (max-width: 991px) { .top { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 599px) { .brand, .contact { grid-column: 1 / -1; } .bottom { flex-direction: column; } }
 </style>

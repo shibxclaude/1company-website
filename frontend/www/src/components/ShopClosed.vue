@@ -19,10 +19,10 @@ useHead({ meta: [{ name: 'robots', content: 'noindex' }] })
 </template>
 
 <style scoped>
-.closed { max-width: 640px; margin: 0 auto; padding: 160px 16px 120px; text-align: center; }
+.closed { max-width: 640px; margin: 0 auto; padding: var(--page-top) var(--gutter) 120px; text-align: center; }
 h1 { font-size: 26px; margin-bottom: 16px; }
-p { color: var(--c-text-2, #555); line-height: 1.8; }
+p { color: var(--c-text-2); line-height: 1.8; }
 p a { color: var(--c-brand); font-weight: 600; white-space: nowrap; }
 .links { margin-top: 28px; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
-.links a { padding: 8px 20px; border: 1px solid var(--c-line); border-radius: var(--radius-sm, 4px); }
+.links a { padding: 8px 20px; border: 1px solid var(--c-line); border-radius: var(--radius-sm); }
 </style>

@@ -6,7 +6,7 @@ export const ecoLayers = [
     id: 'smart',
     name: '智能应用层',
     role: '在汇聚的数据之上做分析、研判和二次开发。',
-    color: '#8fe3ff',
+    color: '#c4e4ff',
     groups: [
       {
         items: [
@@ -20,7 +20,7 @@ export const ecoLayers = [
     id: 'biz',
     name: '业务应用层',
     role: '面向公安、政法、基层治理和营商服务的业务系统。',
-    color: '#5b93ff',
+    color: '#52b0ff',
     groups: [
       {
         items: [
@@ -35,14 +35,14 @@ export const ecoLayers = [
     id: 'net',
     name: '传输层',
     role: '视频、音频、图像、定位、人员、车辆等数据汇聚上行。',
-    color: '#ffaa2c',
+    color: '#ffffff',
     groups: [{ items: ['视频', '音频', '图像', '定位', '人员', '车辆', '证照'] }],
   },
   {
     id: 'sense',
     name: '感知层',
     role: '前端设备与重点场所，采集第一手数据。',
-    color: '#b9a98a',
+    color: '#4a8fc4',
     groups: [
       {
         label: '感知设备',

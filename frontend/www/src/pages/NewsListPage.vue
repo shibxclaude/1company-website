@@ -66,16 +66,16 @@ useSeo({ title: '新闻动态', description: '一零科技新闻动态：公司�
 </template>
 
 <style scoped>
-.list { max-width: 960px; margin: 0 auto; padding: 0 16px; }
-.item { display: flex; gap: 20px; padding: 20px 0; border-bottom: 1px solid #eee; }
-.item:hover h3 { color: var(--c-primary); }
-.cover { flex: none; width: 200px; height: 128px; object-fit: cover; border-radius: 6px; }
+.list { max-width: var(--wide-w); margin: 0 auto; padding: 0 var(--gutter); }
+.item { display: flex; gap: 20px; padding: 20px 0; border-bottom: 1px solid var(--c-line); }
+.item:hover h3 { color: var(--c-brand); }
+.cover { flex: none; width: 200px; height: 128px; object-fit: cover; border-radius: var(--radius); }
 .txt { flex: 1; min-width: 0; }
 h3 { font-size: 18px; line-height: 1.5; transition: color 0.2s; }
-.top { margin-right: 8px; padding: 1px 6px; font-size: 12px; color: #fff; background: var(--c-brand); border-radius: 3px; vertical-align: 2px; }
-.txt p { margin-top: 8px; font-size: 14px; line-height: 1.8; color: #777; }
-time { display: block; margin-top: 8px; font-size: 13px; color: #aaa; }
+.top { margin-right: 8px; padding: 1px 6px; font-size: 12px; color: var(--c-on-brand); background: var(--c-brand); border-radius: var(--radius-sm); vertical-align: 2px; }
+.txt p { margin-top: 8px; font-size: 14px; line-height: 1.8; color: var(--c-text-3); }
+time { display: block; margin-top: 8px; font-size: 13px; color: var(--c-text-3); }
 .more { margin-top: 24px; text-align: center; }
-.more button { padding: 8px 30px; color: var(--c-brand); background: #fff; border: 1px solid var(--c-brand); border-radius: var(--radius-sm); }
+.more button { min-height: 44px; padding: 0 30px; background: var(--c-raise); border: 1px solid var(--c-line-2); border-radius: var(--radius-sm); }
 @media (max-width: 599px) { .cover { width: 110px; height: 72px; } h3 { font-size: 16px; } }
 </style>

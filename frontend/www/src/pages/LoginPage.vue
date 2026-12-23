@@ -90,8 +90,8 @@ async function submit() {
 </template>
 
 <style scoped>
-.tabs { display: flex; margin-bottom: 18px; border-bottom: 1px solid #eee; }
-.tabs button { flex: 1; padding: 10px 0; font-size: 15px; color: #666; background: none; border: 0; border-bottom: 2px solid transparent; }
+.tabs { display: flex; margin-bottom: 18px; border-bottom: 1px solid var(--c-line); }
+.tabs button { flex: 1; padding: 10px 0; font-size: 15px; color: var(--c-text-2); background: none; border: 0; border-bottom: 2px solid transparent; }
 .tabs button.on { color: var(--c-brand); border-bottom-color: var(--c-brand); }
-.tip { margin: -6px 0 12px; font-size: 12px; color: #999; }
+.tip { margin: -6px 0 12px; font-size: 13px; color: var(--c-text-3); }
 </style>

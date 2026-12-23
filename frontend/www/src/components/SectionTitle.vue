@@ -19,24 +19,10 @@ defineProps({
 </template>
 
 <style scoped>
-.section-title {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px 32px;
-  flex-wrap: wrap;
-  max-width: var(--wide-w);
-  margin: 0 auto 36px;
-  padding: 0 24px;
-}
-.heading { font-size: var(--fs-2xl); line-height: 1.3; font-weight: 700; }
-.tip { margin-top: 8px; max-width: 36em; font-size: var(--fs-md); color: var(--c-text-2); }
+.section-title { max-width: var(--wide-w); margin: 0 auto 32px; padding: 0 var(--gutter); display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
+.section-title::before { content: ''; flex: 0 0 100%; height: 1px; margin-bottom: 16px; background: var(--c-line); }
+.heading { font-size: var(--fs-2xl); line-height: 1.35; }
+.tip { margin-top: 8px; max-width: var(--measure); color: var(--c-text-2); text-wrap: pretty; }
 .aside { font-size: var(--fs-sm); }
-.aside :deep(a) { color: var(--c-brand); }
-.aside :deep(a:hover) { text-decoration: underline; }
-@media (max-width: 767px) {
-  .section-title { margin-bottom: 24px; padding: 0 16px; }
-  .heading { font-size: var(--fs-xl); }
-  .tip { font-size: var(--fs-sm); }
-}
+.aside :deep(a) { color: var(--c-brand); text-decoration: underline; text-underline-offset: 3px; }
 </style>

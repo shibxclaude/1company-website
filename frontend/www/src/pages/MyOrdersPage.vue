@@ -95,28 +95,27 @@ watch(status, (s) => {
 </template>
 
 <style scoped>
-.page { max-width: 960px; margin: 0 auto; padding: 120px 16px 0; }
+.page { max-width: var(--wide-w); margin: 0 auto; padding: var(--page-top) var(--gutter) 0; }
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
-.tabs button { padding: 7px 16px; font-size: 14px; color: #555; background: #fff; border: 1px solid #e4e7ed; border-radius: var(--radius-sm); }
-.tabs button.on { color: #fff; background: var(--c-brand); border-color: var(--c-brand); }
-.order { margin-bottom: 14px; background: #fff; border: 1px solid var(--c-line); border-radius: 8px; overflow: hidden; }
-.top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 18px; font-size: 13px; color: #888; background: #fafbfc; }
+.tabs button { min-height: 44px; padding: 0 16px; font-size: 14px; color: var(--c-text-2); background: var(--c-raise); border: 1px solid var(--c-line); border-radius: var(--radius-sm); }
+.tabs button.on { color: var(--c-on-brand); background: var(--c-brand); border-color: var(--c-brand); }
+.order { margin-bottom: 14px; background: var(--c-panel); border: 1px solid var(--c-line); border-radius: var(--radius); overflow: hidden; }
+.top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 18px; font-size: 13px; color: var(--c-text-3); background: var(--c-raise); }
 .st { font-weight: 600; }
-.st--PENDING_PAY { color: #e6a23c; }
+.st--PENDING_PAY { color: var(--c-warn); }
 .st--PAID, .st--IN_SERVICE { color: var(--c-brand); }
-.st--COMPLETED { color: #07a35a; }
-.st--CANCELLED, .st--REFUNDED { color: #aaa; }
+.st--COMPLETED { color: var(--c-ok); }
+.st--CANCELLED, .st--REFUNDED { color: var(--c-text-3); }
 .mid { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 16px 18px; }
 .name { font-size: 16px; font-weight: 600; }
-.sum { margin-top: 6px; font-size: 13px; color: #888; }
+.sum { margin-top: 6px; font-size: 13px; color: var(--c-text-3); }
 .right { text-align: right; }
-.money { font-size: 18px; font-weight: 700; color: var(--c-price); }
+.money { font-size: 18px; font-weight: 500; color: var(--c-price); }
 .btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
-.btns a { padding: 5px 14px; font-size: 13px; border-radius: var(--radius-sm); }
-.pay { color: #fff; background: var(--c-brand); }
-.view { color: var(--c-brand); border: 1px solid var(--c-brand); }
+.btns a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; font-size: 14px; font-weight: 500; border-radius: var(--radius-sm); }
+.pay { color: var(--c-on-brand); background: var(--c-brand); }
+.view { background: var(--c-raise); box-shadow: inset 0 0 0 1px var(--c-line-2); }
 .more { text-align: center; }
-.more button { padding: 8px 30px; color: var(--c-brand); background: #fff; border: 1px solid var(--c-brand); border-radius: var(--radius-sm); }
-@media (max-width: 991px) { .page { padding-top: 84px; } }
+.more button { min-height: 44px; padding: 0 30px; background: var(--c-raise); border: 1px solid var(--c-line-2); border-radius: var(--radius-sm); }
 @media (max-width: 599px) { .right { text-align: left; } .btns { justify-content: flex-start; } }
 </style>

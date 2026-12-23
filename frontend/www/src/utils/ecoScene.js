@@ -1,6 +1,7 @@
 // 产品生态图 3D 场景（Three.js）。只在浏览器端通过动态 import 加载，不进入预渲染包。
 // 构图：地面以下是感知层根系，树干是传输层，树冠下半是业务应用层、上半是智能应用层。
-// 琥珀色粒子沿"根 → 干 → 枝"流动，表示数据自下而上汇聚。
+// 白色粒子沿"根 → 干 → 枝"流动，表示数据自下而上汇聚。
+// 画法：节点、枝干、粒子都是方形像素点，与站点的像素图标一致，不用发光贴图。
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js'
@@ -16,22 +17,6 @@ const BANDS = { sense: [-4.4, 0], net: [0, 3.3], biz: [3.3, 6.8], smart: [6.8, 1
 function rng(seed) {
   let s = seed
   return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646
-}
-
-function glowTexture() {
-  const c = document.createElement('canvas')
-  c.width = c.height = 64
-  const g = c.getContext('2d')
-  const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32)
-  grd.addColorStop(0, 'rgba(255,255,255,1)')
-  grd.addColorStop(0.22, 'rgba(255,255,255,0.85)')
-  grd.addColorStop(0.5, 'rgba(255,255,255,0.18)')
-  grd.addColorStop(1, 'rgba(255,255,255,0)')
-  g.fillStyle = grd
-  g.fillRect(0, 0, 64, 64)
-  const t = new THREE.CanvasTexture(c)
-  t.colorSpace = THREE.SRGBColorSpace
-  return t
 }
 
 function crownRadius(y) {
@@ -60,10 +45,12 @@ function placeNodes(layer, count, rand) {
   return pts
 }
 
-function tube(curve, radius, color, opacity) {
-  const geo = new THREE.TubeGeometry(curve, 48, radius, 5, false)
-  const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false })
-  return new THREE.Mesh(geo, mat)
+/** 沿曲线等距排布的方形像素点 */
+function pixelPath(curve, size, color, opacity, gap = size * 1.7) {
+  const n = Math.max(2, Math.round(curve.getLength() / gap))
+  const geo = new THREE.BufferGeometry().setFromPoints(curve.getSpacedPoints(n))
+  const mat = new THREE.PointsMaterial({ color, size, transparent: true, opacity, depthWrite: false })
+  return new THREE.Points(geo, mat)
 }
 
 function dashedRing(y, radius, color) {
@@ -121,7 +108,6 @@ export function createEcoScene(host, { layers, reducedMotion = false, coarsePoin
     renderer.domElement.style.touchAction = 'pan-y'
   }
 
-  const glow = glowTexture()
   const byLayer = { smart: [], biz: [], net: [], sense: [] } // 可淡化的对象：{ mat, base }
   const labels = [] // { obj, el, layer }
   const track = (layer, mat) => byLayer[layer].push({ mat, base: mat.opacity })
@@ -138,7 +124,7 @@ export function createEcoScene(host, { layers, reducedMotion = false, coarsePoin
   }
 
   function addNode(pos, layer, color, size) {
-    const mat = new THREE.SpriteMaterial({ map: glow, color, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending })
+    const mat = new THREE.SpriteMaterial({ color, transparent: true, opacity: 0.95, depthWrite: false })
     const s = new THREE.Sprite(mat)
     s.position.copy(pos)
     s.scale.setScalar(size)
@@ -149,11 +135,11 @@ export function createEcoScene(host, { layers, reducedMotion = false, coarsePoin
   const colorOf = Object.fromEntries(layers.map((l) => [l.id, new THREE.Color(l.color)]))
 
   // —— 分层虚线圈 ——
-  const ringColor = new THREE.Color('#9fb0cc')
+  const ringColor = new THREE.Color('#6f7f8f')
   for (const [y, r] of [[-4.4, 7.6], [0, 8.2], [3.3, 5.4], [6.8, 6.4], [10.4, 2.6]]) scene.add(dashedRing(y, r, ringColor))
 
   // 地面：极坐标网格，淡
-  const grid = new THREE.PolarGridHelper(8.2, 12, 6, 96, 0x2a4a7a, 0x1c3560)
+  const grid = new THREE.PolarGridHelper(8.2, 12, 6, 96, 0x333333, 0x262626)
   grid.material.transparent = true
   grid.material.opacity = 0.35
   scene.add(grid)
@@ -171,13 +157,13 @@ export function createEcoScene(host, { layers, reducedMotion = false, coarsePoin
     }
     const c = new THREE.CatmullRomCurve3(pts)
     trunkCurves.push(c)
-    const m = tube(c, 0.045, colorOf.net, 0.55)
+    const m = pixelPath(c, 0.13, colorOf.biz, 0.75)
     scene.add(m)
     track('net', m.material)
   }
   const leader = new THREE.LineCurve3(new THREE.Vector3(0, TRUNK_TOP - 0.2, 0), new THREE.Vector3(0, LEADER_TOP, 0))
   {
-    const m = tube(leader, 0.07, colorOf.biz, 0.45)
+    const m = pixelPath(leader, 0.16, colorOf.biz, 0.7)
     scene.add(m)
     track('biz', m.material)
   }
@@ -219,10 +205,10 @@ export function createEcoScene(host, { layers, reducedMotion = false, coarsePoin
         )
       }
       branches[layer].push(curve)
-      const m = tube(curve, layer === 'sense' ? 0.028 : 0.032, colorOf[layer], layer === 'sense' ? 0.42 : 0.5)
+      const m = pixelPath(curve, 0.13, colorOf[layer], 0.6)
       scene.add(m)
       track(layer, m.material)
-      addNode(p, layer, colorOf[layer], layer === 'sense' ? 0.55 : 0.75)
+      addNode(p, layer, colorOf[layer], layer === 'sense' ? 0.24 : 0.3)
       addLabel(items[i], p, layer)
     })
   }
@@ -245,7 +231,7 @@ export function createEcoScene(host, { layers, reducedMotion = false, coarsePoin
   const pPos = new Float32Array(PCOUNT * 3)
   const pGeo = new THREE.BufferGeometry()
   pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3))
-  const pMat = new THREE.PointsMaterial({ map: glow, color: colorOf.net, size: 0.32, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending })
+  const pMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.17, transparent: true, opacity: 0.95, depthWrite: false })
   const particles = new THREE.Points(pGeo, pMat)
   scene.add(particles)
   const tmp = new THREE.Vector3()
@@ -281,10 +267,6 @@ export function createEcoScene(host, { layers, reducedMotion = false, coarsePoin
       const k = !id || layer === id ? 1 : 0.14
       list.forEach(({ mat, base }) => (mat.opacity = base * k))
     }
-    labels.forEach(({ el, layer }) => {
-      el.classList.toggle('is-dim', !!id && layer !== id)
-      el.classList.toggle('is-active', !!id && layer === id)
-    })
     if (!id) {
       goal.target.copy(home.target)
       goal.dist = homeDist()
@@ -311,17 +293,30 @@ export function createEcoScene(host, { layers, reducedMotion = false, coarsePoin
     idleTimer = setTimeout(() => (controls.autoRotate = true), 6000)
   })
 
-  // 标签亮度随前后位置变化：背面的标签变淡，减少重叠
+  // 标签亮度随前后位置变化：背面的标签变淡；与更靠前的标签重叠时隐去，聚焦某层时只排布该层
   const view = new THREE.Vector3()
   function shadeLabels() {
     const d = camera.position.distanceTo(controls.target)
-    for (const { obj, el } of labels) {
-      view.copy(obj.position).applyMatrix4(camera.matrixWorldInverse)
-      const depth = -view.z - d // <0 在前，>0 在后
-      const o = labelMode === 'front'
-        ? THREE.MathUtils.clamp(0.6 - depth * 0.6, 0, 1)
-        : THREE.MathUtils.clamp(0.9 - depth * 0.22, 0.08, 1)
-      el.style.setProperty('--depth', o.toFixed(2))
+    const w = width()
+    const h = height()
+    for (const l of labels) {
+      view.copy(l.obj.position).applyMatrix4(camera.matrixWorldInverse)
+      l.z = -view.z - d // <0 在前，>0 在后
+      view.applyMatrix4(camera.projectionMatrix)
+      l.w ||= l.el.offsetWidth
+      l.h ||= l.el.offsetHeight
+      l.x = (view.x * 0.5 + 0.5) * w - l.w / 2
+      l.y = (0.5 - view.y * 0.5) * h - l.h * l.obj.center.y
+    }
+    const placed = []
+    for (const l of [...labels].sort((m, n) => m.z - n.z)) {
+      let o = labelMode === 'front'
+        ? THREE.MathUtils.clamp(0.6 - l.z * 0.6, 0, 1)
+        : THREE.MathUtils.clamp(0.9 - l.z * 0.22, 0.08, 1)
+      if (focused && l.layer !== focused) o = 0
+      else if (o > 0 && placed.some((q) => l.x < q.x + q.w && l.x + l.w > q.x && l.y < q.y + q.h && l.y + l.h > q.y)) o = 0
+      if (o > 0) placed.push(l)
+      l.el.style.setProperty('--depth', o.toFixed(2))
     }
   }
 
@@ -376,7 +371,6 @@ export function createEcoScene(host, { layers, reducedMotion = false, coarsePoin
         o.geometry?.dispose()
         o.material?.dispose?.()
       })
-      glow.dispose()
       renderer.dispose()
       renderer.domElement.remove()
       labelRenderer.domElement.remove()

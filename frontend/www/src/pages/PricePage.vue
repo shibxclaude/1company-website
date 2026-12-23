@@ -94,21 +94,22 @@ useSeo({
 </template>
 
 <style scoped>
-.wrap { max-width: var(--wide-w); margin: 0 auto; padding: 0 16px; }
-.h { margin: 32px 0 14px; font-size: 18px; }
+.wrap { max-width: var(--wide-w); margin: 0 auto; padding: 0 var(--gutter); }
+.h { margin: 64px 0 20px; font-size: var(--fs-xl); line-height: 1.4; }
 .h:first-child { margin-top: 0; }
-.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--c-line); border-radius: 6px; }
-table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 14px; }
-th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--c-line); vertical-align: middle; }
-thead th { font-weight: 600; color: #555; background: #f5f7fa; white-space: nowrap; }
-tbody th.sol { font-weight: 600; color: #222; background: #fafbfc; border-right: 1px solid var(--c-line); min-width: 180px; }
-.sol small { display: block; margin-top: 2px; font-weight: 400; font-size: 12px; color: var(--c-primary); }
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { width: 100%; min-width: 860px; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--c-line); vertical-align: top; }
+td:not(.desc) { white-space: nowrap; }
+thead th { font-weight: 600; color: var(--c-text-2); background: var(--c-panel); border-bottom-color: var(--c-line-2); white-space: nowrap; }
+tbody th.sol { font-weight: 600; color: var(--c-text); min-width: 180px; }
+.sol small { display: block; margin-top: 2px; font-weight: 400; font-size: 13px; color: var(--c-text-3); }
 .num { text-align: right; white-space: nowrap; }
-.num strong { color: var(--c-price); font-size: 15px; }
-.num .u { margin-left: 2px; font-size: 12px; color: var(--c-price); }
-.num del { display: block; font-size: 12px; color: #aaa; }
-.desc { color: #777; min-width: 200px; }
-.buy { padding: 4px 14px; font-size: 13px; color: #fff; background: var(--c-brand); border-radius: var(--radius-sm); white-space: nowrap; }
-.notes { margin-left: 1.4em; list-style: decimal; font-size: 14px; line-height: 2; color: #555; }
-.notes a { color: var(--c-primary); }
+.num strong { font-size: 15px; font-weight: 500; color: var(--c-price); }
+.num .u { margin-left: 2px; font-size: 13px; color: var(--c-text-3); }
+.num del { display: block; font-size: 12px; color: var(--c-text-3); }
+.desc { color: var(--c-text-3); min-width: 200px; }
+.buy { display: inline-block; padding: 0 14px; font-size: 14px; line-height: 34px; background: var(--c-raise); box-shadow: inset 0 0 0 1px var(--c-line-2); border-radius: var(--radius-sm); white-space: nowrap; }
+.notes { max-width: 52em; margin-left: 1.4em; list-style: decimal; font-size: 14px; line-height: 2; color: var(--c-text-2); }
+.notes a { color: var(--c-brand); }
 </style>

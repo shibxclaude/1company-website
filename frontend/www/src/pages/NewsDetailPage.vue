@@ -50,18 +50,15 @@ useSeo({
 </template>
 
 <style scoped>
-.news { max-width: 900px; margin: 0 auto; padding: 24px 16px 0; }
-.crumbs { display: flex; gap: 6px; font-size: 14px; color: #999; }
-.crumbs a:hover { color: var(--c-primary); }
-.title { margin-top: 20px; font-size: 26px; line-height: 1.4; text-align: center; }
+.news { max-width: var(--wide-w); margin: 0 auto; padding: 24px var(--gutter) 0; }
 .meta { font-size: 13px; color: var(--c-text-3); padding-bottom: 18px; border-bottom: 1px solid var(--c-line); }
-.rich { margin-top: 22px; font-size: 16px; line-height: 2; color: #444; overflow-wrap: anywhere; }
+.rich { max-width: var(--measure); margin-top: 22px; font-size: 16px; line-height: 2; color: var(--c-text-2); overflow-wrap: anywhere; }
 .rich :deep(p) { margin-bottom: 14px; }
 .rich :deep(img) { display: block; max-width: 100%; height: auto; margin: 14px auto; }
 .rich :deep(h2), .rich :deep(h3) { margin: 22px 0 10px; font-size: 18px; }
 .rich :deep(ul) { margin-left: 1.4em; list-style: disc; }
 .rich :deep(ol) { margin-left: 1.4em; list-style: decimal; }
 .back { margin-top: 30px; }
-.back a { color: var(--c-primary); }
-@media (max-width: 599px) { .title { font-size: 21px; } .rich { font-size: 15px; } }
+.back a { color: var(--c-brand); }
+@media (max-width: 599px) { .rich { font-size: 15px; } }
 </style>

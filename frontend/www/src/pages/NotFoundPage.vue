@@ -18,12 +18,11 @@ useHead({ title: `页面不存在 - ${company.name}`, meta: [{ name: 'robots', c
 </template>
 
 <style scoped>
-.nf { padding: 160px 16px 60px; text-align: center; }
-.code { font-size: 72px; font-weight: 700; line-height: 1; color: var(--c-primary); }
+.nf { padding: var(--page-top) var(--gutter) 60px; text-align: center; }
+.code { font-family: var(--font-num); font-size: 72px; font-weight: 500; line-height: 1; color: var(--c-brand); }
 h1 { margin-top: 16px; font-size: 24px; }
-.tip { margin-top: 10px; color: #888; }
+.tip { margin-top: 10px; color: var(--c-text-3); }
 .links { display: flex; justify-content: center; gap: 16px; margin-top: 28px; }
-.links a { padding: 8px 24px; color: #fff; background: var(--c-brand); border-radius: var(--radius-sm); }
-.links a + a { color: var(--c-brand); background: #fff; border: 1px solid var(--c-brand); }
-@media (max-width: 991px) { .nf { padding-top: 110px; } }
+.links a { padding: 10px 24px; font-weight: 500; color: var(--c-on-brand); background: var(--c-brand); border-radius: var(--radius-sm); }
+.links a + a { color: var(--c-text); background: var(--c-raise); box-shadow: inset 0 0 0 1px var(--c-line-2); }
 </style>

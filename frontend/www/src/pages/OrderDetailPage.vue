@@ -136,19 +136,19 @@ onMounted(load)
 </template>
 
 <style scoped>
-.page { max-width: 960px; margin: 0 auto; padding: 110px 16px 0; }
+.page { max-width: var(--wide-w); margin: 0 auto; padding: var(--page-top) var(--gutter) 0; }
 .back { margin-bottom: 12px; font-size: 14px; }
 .back a { color: var(--c-brand); }
-.card { margin-bottom: 16px; padding: 20px 24px; background: #fff; border: 1px solid var(--c-line); border-radius: 8px; }
+.card { margin-bottom: 16px; padding: 20px 24px; background: var(--c-panel); border: 1px solid var(--c-line); border-radius: var(--radius); }
 .card h2 { margin-bottom: 12px; font-size: 16px; }
 .head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .head h1 { font-size: 22px; }
-.no { margin-top: 6px; font-size: 13px; color: #888; }
+.no { margin-top: 6px; font-size: 13px; color: var(--c-text-3); }
 .ops { display: flex; gap: 10px; align-items: center; }
-.pay { padding: 8px 22px; color: #fff; background: var(--c-brand); border-radius: var(--radius-sm); }
-.cancel { padding: 8px 18px; color: #666; background: #fff; border: 1px solid #ddd; border-radius: var(--radius-sm); }
+.pay { padding: 10px 22px; font-weight: 500; color: var(--c-on-brand); background: var(--c-brand); border-radius: var(--radius-sm); }
+.cancel { padding: 10px 18px; background: var(--c-raise); border: 1px solid var(--c-line-2); border-radius: var(--radius-sm); }
 .steps { display: flex; margin-top: 22px; counter-reset: s; }
-.steps li { flex: 1; position: relative; padding-top: 30px; text-align: center; font-size: 13px; color: #aaa; }
+.steps li { flex: 1; position: relative; padding-top: 30px; text-align: center; font-size: 13px; color: var(--c-text-3); }
 .steps li::before {
   counter-increment: s;
   content: counter(s);
@@ -159,38 +159,37 @@ onMounted(load)
   height: 22px;
   margin-left: -11px;
   line-height: 22px;
-  color: #fff;
-  background: #ccc;
+  color: var(--c-text);
+  background: var(--c-raise-2);
   border-radius: 50%;
   z-index: 1;
 }
-.steps li::after { content: ''; position: absolute; top: 10px; left: -50%; width: 100%; height: 2px; background: #e5e5e5; }
+.steps li::after { content: ''; position: absolute; top: 10px; left: -50%; width: 100%; height: 2px; background: var(--c-raise-2); }
 .steps li:first-child::after { display: none; }
 .steps li.done { color: var(--c-brand); }
-.steps li.done::before { background: var(--c-brand); }
+.steps li.done::before { color: var(--c-on-brand); background: var(--c-brand); }
 .steps li.done::after { background: var(--c-brand); }
-.cancelled { margin-top: 12px; font-size: 14px; color: #999; }
+.cancelled { margin-top: 12px; font-size: 14px; color: var(--c-text-3); }
 .sol { margin-bottom: 8px; font-weight: 600; }
 .sol a { color: var(--c-brand); }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th, td { padding: 9px 6px; text-align: left; border-bottom: 1px solid #f0f0f0; }
-th { font-weight: 500; color: #888; }
-td small { margin-left: 6px; font-size: 12px; color: #999; }
+th, td { padding: 9px 6px; text-align: left; border-bottom: 1px solid var(--c-line); }
+th { font-weight: 500; color: var(--c-text-3); }
+td small { margin-left: 6px; font-size: 12px; color: var(--c-text-3); }
 .num { text-align: right; white-space: nowrap; }
 .total { margin-top: 12px; text-align: right; }
-.total strong { font-size: 20px; color: var(--c-price); }
-.paid { margin-top: 4px; text-align: right; font-size: 13px; color: #888; }
-.logs li { display: grid; grid-template-columns: 150px 100px 1fr; gap: 8px; padding: 8px 0; font-size: 14px; border-bottom: 1px dashed #eee; }
-.logs time { color: #999; }
+.total strong { font-size: 20px; font-weight: 500; color: var(--c-brand); }
+.paid { margin-top: 4px; text-align: right; font-size: 13px; color: var(--c-text-3); }
+.logs li { display: grid; grid-template-columns: 190px 100px 1fr; gap: 8px; padding: 8px 0; font-size: 14px; border-bottom: 1px dashed var(--c-line); }
+.logs time { color: var(--c-text-3); }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.two p { font-size: 14px; line-height: 1.9; color: #555; }
+.two p { font-size: 14px; line-height: 1.9; color: var(--c-text-2); }
 .two a { color: var(--c-brand); }
-.remark { color: #888 !important; }
-@media (max-width: 991px) { .page { padding-top: 80px; } }
+.remark { color: var(--c-text-3) !important; }
 @media (max-width: 599px) {
   .card { padding: 16px; }
   .logs li { grid-template-columns: 1fr; gap: 2px; }
   .two { grid-template-columns: 1fr; }
 }
-.refunded { color: #d03050; font-size: 14px; margin-left: 4px; }
+.refunded { color: var(--c-danger); font-size: 14px; margin-left: 4px; }
 </style>

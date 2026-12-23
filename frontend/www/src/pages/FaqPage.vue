@@ -35,7 +35,7 @@ useSeo({
             @click="toggle(i)"
           >
             <span>{{ f.q }}</span>
-            <span class="arrow" aria-hidden="true">▼</span>
+            <svg class="arrow" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 5h12v2H0z" /><path class="v" d="M5 0h2v12H5z" /></svg>
           </button>
         </h3>
         <div :id="`faq-a-${i}`" class="faq-answer" role="region" :aria-labelledby="`faq-q-${i}`">
@@ -50,44 +50,20 @@ useSeo({
 </template>
 
 <style scoped>
-.faq-list { max-width: 960px; margin: 0 auto; padding: 0 16px; }
-.faq-item {
-  margin-bottom: 16px;
-  overflow: hidden;
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-  transition: box-shadow 0.3s;
-}
-.faq-item:hover { box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1); }
-.faq-question {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-  padding: 20px 28px;
-  font-size: 17px;
-  font-weight: 600;
-  color: var(--c-faq-title);
-  text-align: left;
-  background: none;
-  border: 0;
-}
-.faq-question:hover { background: #f8faff; }
-.arrow { flex: none; margin-left: 16px; font-size: 14px; color: var(--c-faq-accent); transition: transform 0.3s; }
-.active .arrow { transform: rotate(180deg); }
+.faq-list { max-width: var(--wide-w); margin: 0 auto; padding: 0 var(--gutter); }
+.faq-item { border-top: 1px solid var(--c-line); }
+.faq-item:last-of-type { border-bottom: 1px solid var(--c-line); }
+.faq-question { display: flex; justify-content: space-between; align-items: center; gap: 16px; width: 100%; min-height: 64px; padding: 16px 0; font-size: 17px; font-weight: 500; text-align: left; background: none; border: 0; }
+.faq-question:hover { color: var(--c-brand); }
+.arrow { flex: none; width: 12px; height: 12px; margin-right: 4px; fill: var(--c-brand); }
+.arrow .v { transition: opacity 0.15s ease-out; }
+.active .arrow .v { opacity: 0; }
 /* 用 grid-template-rows 0fr→1fr 做高度动画，答案再长也不会被截断 */
-.faq-answer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.4s ease; }
-.faq-answer > p { overflow: hidden; padding: 0 28px; font-size: 15px; line-height: 1.7; color: #444; }
+.faq-answer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.25s ease-out; }
+.faq-answer > p { max-width: var(--measure); overflow: hidden; line-height: 1.8; color: var(--c-text-2); }
 .active .faq-answer { grid-template-rows: 1fr; }
 .active .faq-answer > p { padding-bottom: 24px; }
-.faq-contact { padding: 24px 0 8px; font-size: 15px; color: #666; text-align: center; }
-.faq-contact a { font-weight: 600; color: var(--c-faq-accent); }
-.faq-contact a:hover { text-decoration: underline; }
-@media (max-width: 768px) {
-  .faq-question { padding: 16px 20px; font-size: 15px; }
-  .faq-answer > p { padding: 0 20px; font-size: 14px; }
-  .active .faq-answer > p { padding-bottom: 18px; }
-  .faq-contact { font-size: 14px; }
-}
+.faq-contact { padding-top: 32px; color: var(--c-text-2); }
+.faq-contact a { color: var(--c-brand); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 767px) { .faq-question { font-size: var(--fs-md); } }
 </style>

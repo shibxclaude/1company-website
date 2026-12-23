@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { nav, serviceAreas, banners, company } from '../src/data/site.js'
+import { nav, serviceAreas, partners, banners, company } from '../src/data/site.js'
+import { pixelIcons } from '../src/data/pixelIcons.js'
 import { routes, clientOnlyPaths } from '../src/router/routes.js'
 
 const pub = (p) => resolve(import.meta.dirname, '../public', p.replace(/^\//, ''))
@@ -16,6 +17,20 @@ const matchable = (path) =>
 describe('静态资源', () => {
   it('首页引用的图片都存在于 public/', () => {
     ;[...banners, ...serviceAreas.map((a) => a.icon)].forEach((p) => expect(existsSync(pub(p)), p).toBe(true))
+  })
+})
+
+describe('首页数据', () => {
+  it('每个服务领域都有 12×12 的像素图标', () => {
+    serviceAreas.forEach((a) => {
+      const rows = pixelIcons[a.pixel]
+      expect(rows, a.name).toHaveLength(12)
+      rows.forEach((r) => expect(r, a.name).toMatch(/^[#.]{12}$/))
+    })
+  })
+
+  it('合作单位没有重复', () => {
+    expect(new Set(partners).size).toBe(partners.length)
   })
 })
 
