@@ -1,0 +1,26 @@
+"""按旁白字数、采访时长重排每集时间码与序号，并打印统计。用法：python3 工具/排时间码.py"""
+import re, glob, os
+os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+RATE, TOTAL = 175, 1800          # 旁白 字/分钟；每集秒数
+def secs(s):
+    n = 0
+    for m in re.finditer(r'预留\s*(?:(\d+)\s*分)?(?:钟)?\s*(?:(\d+)\s*秒)?', s):
+        n += int(m[1] or 0)*60 + int(m[2] or 0)
+    return n
+tc = lambda s: f'{int(s)//60:02d}:{int(s)%60:02d}'
+for f in sorted(glob.glob('剧本/第*.md')):
+    head, *sc = re.split(r'(?m)^### ', open(f).read())
+    info = []
+    for s in sc:
+        nar = ''.join(l[2:] for l in s.splitlines() if l.startswith('> ') and not l.startswith('> 【'))
+        n = len(re.sub(r'\s', '', nar)); info.append((n, n/RATE*60, secs(s)))
+    talk, itv = sum(i[1] for i in info), sum(i[2] for i in info)
+    air = (TOTAL - talk - itv)/len(sc)
+    t, out = 0, [head]
+    for k, (s, i) in enumerate(zip(sc, info), 1):
+        first, _, rest = s.partition('\n')
+        name = re.sub(r'^\S+\s+', '', first).split('\u3000')[0].strip()
+        e = t + i[1] + i[2] + air
+        out.append(f'### {k} {name}\u3000{tc(t)}–{tc(e+.5) if k==len(sc) else tc(e)}\n{rest}'); t = e
+    open(f, 'w').write(''.join(out))
+    print(f'{os.path.basename(f)[:-3]}  {len(sc)}段  旁白{sum(i[0] for i in info)}字/{talk/60:.1f}分  采访{itv/60:.1f}分  画面音乐留白{air*len(sc)/60:.1f}分')

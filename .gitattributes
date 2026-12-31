@@ -1,1 +1,2 @@
 promo-video/out/*.mp4 filter=lfs diff=lfs merge=lfs -text
+documentary/样片/out/*.mp4 filter=lfs diff=lfs merge=lfs -text

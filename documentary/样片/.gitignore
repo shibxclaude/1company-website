@@ -1,0 +1,4 @@
+.venv/
+work/
+audio/
+__pycache__/
