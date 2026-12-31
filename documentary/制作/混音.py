@@ -1,0 +1,43 @@
+"""旁白 + 配乐 + 合成音效 → work/NN/mix.wav（48k 立体声）。用法：混音.py 集号。音效表在 声01.py 等文件里，时间按旁白的词来定。"""
+import numpy as np, subprocess, sys, json, os, importlib.util, wave
+os.chdir(os.path.dirname(os.path.abspath(__file__))); N=int(sys.argv[1]); W=f'work/{N:02d}'; SR=48000; rng=np.random.default_rng(7)
+EP=json.loads(open(f'film/ep{N:02d}.js').read()[len('window.EP='):-2]); n=SR*EP['dur']; ROWS=[r for s in EP['scenes'] for r in s['say']]
+def Q(s):
+    for a,b,x in ROWS:
+        i=x.find(s)
+        if i>=0: return a+(b-a)*i/len(x)
+    raise SystemExit('找不到：'+s)
+def ff(f,ss=0,d=None): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-ss',str(ss)]+(['-t',str(d)] if d else [])+['-i',f,'-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).reshape(-1,2)
+bed=np.zeros((n,2),np.float32); fx=np.zeros((n,2),np.float32)
+def music(f,at,end,src=0,db=0,fi=3,fo=5):
+    """配乐 f 从 src 秒起，铺在 at–end，首尾淡入淡出"""
+    m=ff(f'../样片/audio/{f}.mp3',src,end-at); i=int(at*SR); m=m[:n-i].copy(); k=np.arange(len(m))/SR; m*=(np.minimum(1,k/fi)*np.clip((k[-1]-k)/fo,0,1)*10**(db/20))[:,None]; bed[i:i+len(m)]+=m
+def put(x,at,db,pan=0.):
+    i=int(at*SR); x=x[:max(0,n-i)]
+    if len(x)<2: return
+    g=10**(db/20)/max(1e-9,abs(x).max()); th=(pan+1)*np.pi/4; fx[i:i+len(x)]+=(np.stack([x*np.cos(th),x*np.sin(th)],1)*g*1.41).astype(np.float32)
+T=lambda d:np.arange(int(d*SR))/SR
+def bead(p=1.): u=T(.35); return np.sin(2*np.pi*1850*p*u)*np.exp(-u*55)+.6*np.sin(2*np.pi*3120*p*u)*np.exp(-u*80)+.35*np.sin(2*np.pi*760*p*u)*np.exp(-u*40)+.5*rng.normal(size=len(u))*np.exp(-u*700)
+def boom(f=46,d=3.5): u=T(d); return np.sin(2*np.pi*(f*u+3*(1-np.exp(-u*9))))*np.exp(-u*1.5)*np.minimum(1,u*400)
+def bell(f,d=2.6): u=T(d); return sum(a*np.sin(2*np.pi*f*k*u)*np.exp(-u*q) for k,a,q in((1,1,1.8),(2.01,.4,3),(3.02,.18,5)))*np.minimum(1,u*300)
+def noise(d,lo,hi,shape):
+    k=int(d*SR); F=np.fft.rfft(rng.normal(size=k)); f=np.fft.rfftfreq(k,1/SR); F*=np.exp(-((np.log(f+1)-np.log((lo*hi)**.5))/(np.log(hi/lo)/2))**2); return np.fft.irfft(F,k)*shape(np.linspace(0,1,k))
+rise=lambda p:p**3*np.minimum(1,(1-p)*25); hump=lambda p:np.sin(np.pi*p)**2; flat=lambda p:np.minimum(1,np.minimum(p,1-p)*8)
+def switch(on=1): u=T(.12); return rng.normal(size=len(u))*np.exp(-u*500)+.8*np.sin(2*np.pi*(1500 if on else 950)*u)*np.exp(-u*70)
+def key(): u=T(.09); return rng.normal(size=len(u))*np.exp(-u*160)+.7*np.sin(2*np.pi*210*u)*np.exp(-u*60)
+def pad(d,fs):
+    u=T(d); e=np.minimum(1,np.minimum(u/5,(d-u)/6)).clip(0); return sum(np.sin(2*np.pi*f*u+k)*(.7+.3*np.sin(2*np.pi*.07*u+k*2)) for k,f in enumerate(fs))*e
+S={s['name']:s for s in EP['scenes']}
+exec(compile(open(f'声{N:02d}.py').read(),f'声{N:02d}.py','exec'))
+with wave.open(f'{W}/voice.wav') as w: v=np.frombuffer(w.readframes(w.getnframes()),np.int16).astype(np.float32)/32768; r=w.getframerate()
+k=np.arange(n)*(r/SR); v=np.interp(k,np.arange(len(v)),v).astype(np.float32)
+# 压低旁白时的配乐
+h=SR//50; e=np.sqrt(np.add.reduceat(v**2,np.arange(0,n,h))/h)>.004; t=1.; duck=np.empty(len(e))
+hold=np.convolve(e,np.ones(35),'full')[17:17+len(e)]>0
+for i,q in enumerate(hold): g=.30 if q else 1.; t+=(g-t)*(.10 if g<t else .022); duck[i]=t
+duck=np.interp(np.arange(n)/h,np.arange(len(duck)),duck).astype(np.float32)[:,None]
+u=T(.9); ir=np.exp(-u*7)*rng.normal(size=len(u))*.012                        # 一点房间感
+B=1<<20; L=1<<21; IR=np.fft.rfft(ir,L); wet=np.zeros(n+L,np.float32)          # 分块卷积，省内存
+for i in range(0,n,B): wet[i:i+L]+=np.fft.irfft(np.fft.rfft(v[i:i+B],L)*IR,L).astype(np.float32)
+bed*=duck; bed*=.42; duck*=.36; duck+=.44; fx*=duck; bed+=fx; del fx; bed+=(v*1.35+wet[:n]*.35)[:,None]; y=bed
+subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-af','acompressor=threshold=-20dB:ratio=2:attack=15:release=250,loudnorm=I=-16:TP=-1.8:LRA=11','-ar','48000','-c:a','pcm_s16le',f'{W}/mix.wav'],input=memoryview(y).cast('B'),check=True); print('完成',EP['dur'],'秒')

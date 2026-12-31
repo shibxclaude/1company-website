@@ -19,13 +19,14 @@ if __name__ == '__main__':
         talk, itv = sum(i[1] for i in info), sum(i[2] for i in info)
         cap = [int(m[1]) if (m := re.search(r'(?m)^【时长】(\d+)', s)) else 0 for s in sc]   # 【时长】N 秒：固定本段总长
         fix = sum(c - i[1] - i[2] for c, i in zip(cap, info) if c)
-        air = (TOTAL - talk - itv - fix)/cap.count(0)
+        free = TOTAL - talk - itv - fix; sp = sum(i[1] for c, i in zip(cap, info) if not c)
+        airs = [free*(.35/cap.count(0) + .65*i[1]/sp) for i in info]   # 留白按旁白长短分，短场不拖沓
         t, out = 0, [head]
         for k, (s, i) in enumerate(zip(sc, info), 1):
             first, _, rest = s.partition('\n')
             name = re.sub(r'^\S+\s+', '', first).split('\u3000')[0].strip()
             assert not cap[k-1] or i[1] + i[2] <= cap[k-1], f'{f} 第{k}段旁白超过固定时长'
-            e = t + (cap[k-1] or i[1] + i[2] + air)
+            e = t + (cap[k-1] or i[1] + i[2] + airs[k-1])
             out.append(f'### {k} {name}\u3000{tc(t)}–{tc(e)}\n{rest}'); t = e
         open(f, 'w').write(''.join(out))
         print(f'{os.path.basename(f)[:-3]}  {len(sc)}段  旁白{sum(i[0] for i in info)}字/{talk/60:.1f}分  采访{itv/60:.1f}分  画面音乐留白{(TOTAL-talk-itv)/60:.1f}分')
