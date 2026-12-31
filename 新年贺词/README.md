@@ -8,3 +8,9 @@
 
 发布时须附署名：
 > Music: Eunoia by Nihilore (https://www.nihilore.com/)，CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)，已剪辑并与音效混音。
+
+## 给朋友用的模板
+
+`out/新年贺词模板.html`：单个文件，不含本公司的名称、姓名、照片、标志和业绩。用电脑上的 Chrome 或 Edge 打开，填内容、换照片、导出 MP4，全程不联网。
+
+源文件在 `模板/`：`界面.html`（表单和导出）、`画面.js`（影片）、`mp4-muxer.js`（MIT）。改完运行 `python3 模板/生成.py`。音乐署名已写进片尾，请勿去掉。

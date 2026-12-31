@@ -1,0 +1,91 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>新年贺词视频制作</title>
+<style>
+:root{--bg:#f4f4f3;--surface:#fff;--text:#201a1a;--muted:#635a5a;--border:#8d8483;--line:#dedad9;--primary:#a3161c;--primary-d:#7f0f15;--tint:#fbeeed;--ok:#1c6b3a;--r:6px;--sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif}
+*{box-sizing:border-box}html{accent-color:var(--primary);scrollbar-color:var(--border) transparent}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 var(--sans)}::selection{background:var(--primary);color:#fff}
+h1{font-size:22px;line-height:1.3;margin:0}h2{font-size:18px;line-height:1.4;margin:0 0 4px}p{margin:0}.muted{color:var(--muted);font-size:14px}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(360px,1fr);gap:32px;max-width:1520px;margin:auto;padding:24px 32px 64px}
+.view{position:sticky;top:24px;align-self:start;display:grid;gap:16px}canvas{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:var(--r)}
+.bar{display:flex;gap:12px;align-items:center}.bar input{flex:1;min-width:60px;height:44px}.time{font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+button,.file{font:inherit;min-height:44px;padding:8px 16px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--text);cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center;touch-action:manipulation}
+button:hover,.file:hover{background:var(--tint);border-color:var(--primary)}button:active{background:#f3dcda}button:disabled{opacity:.55;cursor:not-allowed}
+.main{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600;min-width:150px}.main:hover{background:var(--primary-d)}.main:active{background:#650a10}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px}.file:focus-within{outline:3px solid var(--primary);outline-offset:2px}
+.export{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding-top:16px;border-top:1px solid var(--line)}select,input[type=text],input[type=number],textarea{font:inherit;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--text);caret-color:var(--primary)}select{width:auto}
+textarea{resize:vertical;line-height:1.7}progress{width:100%;height:8px;accent-color:var(--primary)}#msg{min-height:24px}#msg.err{color:var(--primary);font-weight:600}#msg.ok{color:var(--ok);font-weight:600}
+form{display:grid;gap:32px;min-width:0}fieldset{border:0;padding:0;margin:0;min-width:0;display:grid;gap:16px}fieldset+fieldset{border-top:1px solid var(--line);padding-top:32px}legend{padding:0;float:left;width:100%}legend+*{clear:both}
+.f{display:grid;gap:4px}.f>label,.lab{font-weight:600;font-size:14px}.two{display:grid;align-items:start;grid-template-columns:1fr 1fr;gap:16px}.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.steps input{padding:8px;text-align:center}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.file input{position:absolute;width:1px;height:1px;opacity:0}.adj{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center;font-size:14px}.adj input{height:44px;width:100%}[hidden]{display:none!important}.lines{display:grid;gap:8px}
+@media(max-width:960px){main{grid-template-columns:minmax(0,1fr);padding:16px 16px calc(48px + env(safe-area-inset-bottom));gap:24px}.view{display:contents}canvas{position:sticky;top:8px;z-index:1;box-shadow:0 0 0 8px var(--bg)}main{gap:16px!important}form{margin-top:16px}}
+@media(max-width:960px) and (max-height:600px){canvas{position:static}}@media(max-width:480px){.two{grid-template-columns:1fr}.steps{grid-template-columns:repeat(3,1fr)}input,textarea,select{font-size:16px!important}}
+</style></head><body><main>
+<section class="view" aria-label="影片预览和导出"><h1>新年贺词视频制作</h1>
+<canvas id="c" width="1920" height="1080" role="img" aria-label="影片预览画面"></canvas>
+<div class="bar"><button type="button" id="play">播放</button><input id="seek" type="range" min="0" max="179.9" step="0.1" value="17.5" aria-label="播放位置"><span class="time" id="time">0:17 / 3:00</span></div>
+<div class="export"><button type="button" class="main" id="go">导出视频</button><button type="button" id="stop" hidden>取消导出</button><label for="size" class="lab">清晰度</label><select id="size"><option value="1080">1080p，约 100 MB</option><option value="720">720p，约 50 MB，方便发微信</option></select></div>
+<progress id="pg" max="1" value="0" hidden aria-label="导出进度"></progress><p id="msg" class="muted" role="status" aria-live="polite">改完内容，点“导出视频”，得到一个 3 分钟的 MP4 文件。</p></section>
+<form id="form" autocomplete="off"><div><p>按影片顺序填写，内容自动保存在这台电脑的浏览器里，照片不会上传。点一个输入框，画面会跳到它出现的地方。</p></div></form>
+</main><audio id="au" preload="auto"></audio>
+<script>/*MUXER*/</script><script>
+const D={};
+/*FILM*/
+</script><script>
+{const $=s=>document.querySelector(s),KEY='newyear-greeting-v1';
+const DEF={title:'新年贺词',year:YEAR_DEFAULT,name:'您的姓名',org:'您的单位名称',role:'职务',slogan:'写一句您的口号',sign:'元旦',items:['年度目标全部完成','重点项目顺利交付','我们有了新面貌'],steps:['立项','设计','实施','验收','交付'],
+years:[['2021','出发'],['2022','起步'],['2023','扎根'],['2024','成长'],['2025','突破'],['2026','新的起点']],
+cap:['新的一年，到了。','各位同事，各位伙伴，各位朋友：','大家新年好！','过去的一年，辛苦了。','这一年，我们定下的目标，','一件一件，都有了着落。','重点项目，从开始到交付，','每一步，都有人认真守着。','我们自己，也换上了新的面貌。','这些成绩，属于每一个埋头做事的人。','从出发到今天，我们走过了不少路。','这条路，是一点一点干出来的，','也是一次一次，去到现场走出来的。','我们走得不算快，但每一步，都踩在实处。','感谢每一位同事，把责任扛在肩上。','感谢大家的家人，把灯留到了深夜。','感谢每一位客户和伙伴，把信任交给我们。','万家灯火里，有你们的一份光。','新的一年，新的机会正在到来。','变化很多，我们要做的事没有变：','把事情做好，把人放在心上。','把复杂留给自己，把简单交给客户。','新的航程，我们一起出发。','祝大家新年快乐，身体健康，','阖家幸福，万事顺遂！'],
+photo:'',logo:'',px:0,py:0,pz:1};
+let F=structuredClone(DEF);try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.cap?.length==25)F={...F,...s}}catch{}
+const sync=()=>{Object.assign(D,F,{sign:(CN(F.year)+'年'+F.sign)})};sync();
+let t=17.5,playing=false,busy=false,ready_=false,dirty=false,saveT;const au=$('#au');
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const show=()=>{if(!ready_||busy)return;const f=Math.min(5399,Math.round(t*30));draw(f,f);$('#time').textContent=fmt(t)+' / 3:00';$('#seek').value=t;$('#seek').setAttribute('aria-valuetext',fmt(t))};
+const redraw=()=>{if(dirty)return;dirty=true;requestAnimationFrame(()=>{dirty=false;if(!playing)show()})};
+const say=(s,c='')=>{const m=$('#msg');m.textContent=s;m.className=c||'muted'};
+const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(F))}catch{say('浏览器没有保存成功，关闭页面后这次的修改会丢失。请先导出视频。','err')}},300)};
+const changed=()=>{sync();save();redraw()};
+const seek=v=>{t=v;if(au.readyState)au.currentTime=v;redraw()};
+const setPlay=p=>{playing=p;$('#play').textContent=p?'暂停':'播放';if(p){if(t>=179.5)t=0;au.currentTime=t;au.play().catch(()=>{setPlay(false)});tick()}else{au.pause();redraw()}};
+function tick(){if(!playing)return;if(!au.paused)t=au.currentTime;show();requestAnimationFrame(tick)}
+au.onended=()=>setPlay(false);$('#play').onclick=()=>setPlay(!playing);$('#seek').oninput=e=>seek(+e.target.value);
+
+/* 表单 */
+const form=$('#form');form.onsubmit=e=>e.preventDefault();let n=0;const el=(tag,o={},...k)=>{const e=document.createElement(tag);for(const[a,b]of Object.entries(o))a in e&&a!='list'?e[a]=b:e.setAttribute(a,b);e.append(...k);return e};
+const at=(e,s)=>{e.addEventListener('focus',()=>{if(!busy&&!playing)seek(s)});return e};
+function field(label,get,set,time,o={}){const id='f'+ ++n,i=at(el(o.rows?'textarea':'input',{id,value:get(),...(o.rows?{rows:o.rows}:{type:o.type||'text'}),...(o.attr||{})}),time);i.addEventListener('input',()=>{set(i.value,i);changed()});if(Object.values(DEF).includes(i.value)&&!o.type)i.addEventListener('focus',()=>i.select());const kids=[el('label',{htmlFor:id},label),i];if(o.hint){i.setAttribute('aria-describedby',id+'h');kids.push(el('p',{id:id+'h',className:'muted'},o.hint))}return el('div',{className:'f'},...kids)}
+const key=(label,k,time,o)=>field(label,()=>F[k],v=>F[k]=v.trim(),time,o);
+function caps(label,a,b){const w=el('div',{className:'lines',role:'group'},el('span',{className:'lab'},label));w.setAttribute('aria-label',label);for(let i=a;i<=b;i++){const e=at(el('input',{type:'text',value:F.cap[i],maxLength:40}),CT[i][0]+.9);e.setAttribute('aria-label',`第 ${i+1} 句字幕`);e.addEventListener('input',()=>{F.cap[i]=e.value.trim();changed()});w.append(e)}return w}
+const group=(title,hint,...k)=>{form.append(el('fieldset',{},el('legend',{},el('h2',{},title),...(hint?[el('p',{className:'muted'},hint)]:[])),...k))};
+const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+function picker(label,k,hint,time,extra){const inp=at(el('input',{type:'file',accept:'image/*'}),time),err=el('p',{id:'e'+k,role:'alert',className:'muted'},hint),del=el('button',{type:'button'},'移除'+label);inp.setAttribute('aria-describedby','e'+k);const name=el('span');
+ const ref=()=>{name.textContent=F[k]?'更换'+label:'选择'+label;del.hidden=!F[k];if(extra)extra.hidden=!F[k]};
+ inp.onchange=async()=>{const f=inp.files[0];inp.value='';if(!f)return;const u=URL.createObjectURL(f);try{const m=await load(u),w=m.naturalWidth||800,h=m.naturalHeight||800,s=Math.min(1,1200/Math.max(w,h)),c=el('canvas',{width:Math.round(w*s),height:Math.round(h*s)});c.getContext('2d').drawImage(m,0,0,c.width,c.height);F[k]=c.toDataURL('image/webp',.9);await images();err.textContent=hint;err.style.color='';ref();changed();seek(time)}catch{err.textContent='这张图片打不开，请换一张 JPG 或 PNG 图片。';err.style.color='var(--primary)'}URL.revokeObjectURL(u)};
+ del.onclick=async()=>{F[k]='';await images();ref();changed();inp.focus()};ref();return el('div',{className:'f'},el('span',{className:'lab'},label),el('div',{className:'row'},el('label',{className:'file'},inp,name),del),err,...(extra?[extra]:[]))}
+async function images(){man=F.photo?await load(F.photo).catch(()=>null):null;logo=F.logo?await load(F.logo).catch(()=>null):null}
+function build(){form.querySelectorAll('fieldset').forEach(x=>x.remove());n=0;
+ const adj=el('div',{className:'adj'});for(const[l,k,a,b]of[['大小','pz',1,3],['左右','px',-1,1],['上下','py',-1,1]]){const id='a'+k,i=at(el('input',{id,type:'range',min:a,max:b,step:.01,value:F[k]}),30);i.oninput=()=>{F[k]=+i.value;changed()};adj.append(el('label',{htmlFor:id},l),i)}
+ group('您是谁','',el('div',{className:'two'},key('姓名','name',30),key('职务','role',30)),key('单位名称','org',30),picker('照片','photo','不放照片时，圆圈里显示“福”字。',30,adj),picker('单位标志','logo','可以不放。建议用透明背景的 PNG 图片。',174),key('结尾口号','slogan',174));
+ group('开场','',el('div',{className:'two'},key('大标题','title',17.5),field('新的一年','year' in F?()=>F.year:0,(v,i)=>{const ok=/^[12]\d{3}$/.test(v);i.setAttribute('aria-invalid',!ok);if(ok){F.year=+v;D.year=+v;years()}},10,{type:'number',attr:{min:1900,max:2999,step:1},hint:'填 4 位年份，例如 2027'})),caps('字幕',0,3));
+ group('这一年的三件事','每件事有一个标题和两句字幕。',...[0,1,2].map(i=>el('div',{className:'lines'},field(`第 ${i+1} 件事`,()=>F.items[i],v=>F.items[i]=v.trim(),[47,58,69][i]),...(i==1?[(()=>{const w=el('div',{className:'steps',role:'group'});w.setAttribute('aria-label','五个步骤');F.steps.forEach((s,j)=>{const e=at(el('input',{type:'text',value:s,maxLength:8}),58);e.setAttribute('aria-label',`步骤 ${j+1}`);e.oninput=()=>{F.steps[j]=e.value.trim();changed()};w.append(e)});return w})()]:[]),caps('字幕',4+i*2,5+i*2))));
+ group('走过的路','',field('每年一件大事',()=>F.years.map(y=>y.join(' ')).join('\n'),v=>F.years=v.split('\n').map(x=>x.trim()).filter(Boolean).slice(-12).map(x=>{const m=x.match(/^(\S+)\s*(.*)$/);return[m[1],m[2]]}),94,{rows:7,hint:'一行一年，先写年份，空一格，再写事情，例如“2020 公司成立”。最多 12 行。'}),caps('字幕',10,13));
+ group('感谢','',caps('字幕',14,17));group('展望','',caps('字幕',18,22));group('祝福和落款','',caps('字幕',23,24),key('落款日期','sign',164,{hint:'前面会自动加上年份，例如“元旦”会显示成“二〇二七年元旦”'}));
+ const rs=el('button',{type:'button'},'恢复成最初的模板');let arm=0;rs.onclick=async()=>{if(!arm){arm=1;rs.textContent='再点一次，清空我填的内容';setTimeout(()=>{arm=0;rs.textContent='恢复成最初的模板'},5000);return}F=structuredClone(DEF);sync();years();await images();build();changed()};form.append(el('fieldset',{},el('div',{},rs)))}
+
+/* 音乐：内置 AAC，导出时原样写入 */
+const B64=document.getElementById('music')?.textContent||MUSIC,bin=Uint8Array.from(atob(B64),c=>c.charCodeAt(0));au.src=URL.createObjectURL(new Blob([bin],{type:'audio/mp4'}));
+const pack=Uint8Array.from(atob(SIZES),c=>c.charCodeAt(0)),SZ=new Uint16Array(pack.buffer);
+/* 导出 */
+let cancel=false;const lock=b=>{busy=b;form.inert=b;for(const s of['#play','#seek','#size','#go'])$(s).disabled=b;$('#stop').hidden=$('#pg').hidden=!b;$('#go').textContent=b?'正在导出…':'导出视频'};
+async function pickCodec(w,h,bitrate){if(!('VideoEncoder'in window))return;for(const codec of['avc1.640028','avc1.4d0028','avc1.420028','avc1.42002a'])for(const hardwareAcceleration of['no-preference','prefer-software']){const c={codec,width:w,height:h,bitrate,framerate:30,hardwareAcceleration,avc:{format:'avc'}};try{if((await VideoEncoder.isConfigSupported(c)).supported)return c}catch{}}}
+async function render(to=5400){setPlay(false);const hi=$('#size').value=='1080',w=hi?1920:1280,h=hi?1080:720;const cfg=await pickCodec(w,h,hi?4500000:2100000);if(!cfg){say('这个浏览器不能导出视频。请在电脑上用最新的 Chrome 或 Edge 打开这个文件。','err');return}
+ lock(true);cancel=false;say('正在导出，请不要关闭页面。');$('#stop').focus();let fail=null,enc;const s0=performance.now();
+ try{const M=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),fastStart:'in-memory',video:{codec:'avc',width:w,height:h,frameRate:30},audio:{codec:'aac',numberOfChannels:2,sampleRate:48000}});
+  enc=new VideoEncoder({output:(c,m)=>M.addVideoChunk(c,m),error:e=>fail=e});enc.configure(cfg);const small=hi?null:el('canvas',{width:w,height:h}),z=small?.getContext('2d',{alpha:false});if(z)z.imageSmoothingQuality='high';
+  const ch=new MessageChannel();let wake;ch.port1.onmessage=()=>wake();const breathe=()=>new Promise(r=>{wake=r;ch.port2.postMessage(0)});let last=0;
+  let off=MOFF,ai=0;const audioTo=us=>{while(ai<SZ.length&&ai*1024/48000*1e6<us){M.addAudioChunkRaw(bin.slice(off,off+SZ[ai]),'key',Math.round(ai*1024/48000*1e6),Math.round(1024/48000*1e6),ai?undefined:{decoderConfig:{codec:'mp4a.40.2',numberOfChannels:2,sampleRate:48000,description:new Uint8Array([0x11,0x90])}});off+=SZ[ai++]}};
+  for(let f=0;f<to;f++){if(cancel||fail)break;draw(f,f);if(z)z.drawImage(cv,0,0,w,h);const v=new VideoFrame(small||cv,{timestamp:Math.round(f*1e6/30),duration:33333});enc.encode(v,{keyFrame:f%60==0});v.close();audioTo((f+1)*1e6/30);
+   if(enc.encodeQueueSize>4)await new Promise(r=>enc.addEventListener('dequeue',r,{once:true}));const now=performance.now();if(now-last>250){last=now;const p=(f+1)/to,left=(now-s0)/p*(1-p)/1000;$('#pg').value=p;$('#go').textContent=`正在导出 ${Math.floor(p*100)}%`;$('#time').textContent=fmt(f/30)+' / 3:00';if(f>60)say(`正在导出，大约还要 ${left>90?Math.ceil(left/60)+' 分钟':Math.ceil(left/10)*10+' 秒'}，请不要关闭页面。`)}await breathe()}
+  if(cancel){enc.close();say('已取消导出，内容都还在。');return}if(fail)throw fail;await enc.flush();if(fail)throw fail;M.finalize();const blob=new Blob([M.target.buffer],{type:'video/mp4'}),a=el('a',{href:URL.createObjectURL(blob),download:`${(F.org||F.name||'').replace(/[\\/:*?"<>|]/g,'')}${F.year}新年贺词.mp4`});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);say(`导出完成，${Math.round(blob.size/1e6)} MB，在浏览器的下载文件夹里。`,'ok')}
+ catch(e){console.error(e);try{enc?.close()}catch{}say('导出没有成功。请关掉其他占内存的程序再试，或把清晰度改成 720p。','err')}finally{lock(false);show();$('#go').focus()}}
+let warned='';$('#go').onclick=()=>{const left=[['name','姓名'],['role','职务'],['org','单位名称'],['slogan','结尾口号']].filter(([k])=>F[k]===DEF[k]).map(x=>x[1]),k=left.join('、');if(k&&k!==warned){warned=k;say(`${k}还是示例文字。请先改好，不需要的可以清空；要照样导出，就再点一次“导出视频”。`,'err');return}render()};$('#stop').onclick=()=>cancel=true;addEventListener('beforeunload',e=>{if(busy)e.preventDefault()});window.__test={render,seek};
+images().then(()=>document.fonts.ready).then(()=>{prep();build();ready_=true;show();window.__ready=true})}
+</script></body></html>
