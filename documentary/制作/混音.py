@@ -8,10 +8,10 @@ def Q(s):
         if i>=0: return a+(b-a)*i/len(x)
     raise SystemExit('找不到：'+s)
 def ff(f,ss=0,d=None): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-ss',str(ss)]+(['-t',str(d)] if d else [])+['-i',f,'-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).reshape(-1,2)
-bed=np.zeros((n,2),np.float32); fx=np.zeros((n,2),np.float32)
+os.makedirs(W,exist_ok=True); tmp=lambda k:np.memmap(f'{W}/{k}.tmp',np.float32,'w+',shape=(n,2)); bed,fx=tmp('bed'),tmp('fx')   # 放磁盘，不占内存
 def music(f,at,end,src=0,db=0,fi=3,fo=5):
     """配乐 f 从 src 秒起，铺在 at–end，首尾淡入淡出"""
-    m=ff(f'../样片/audio/{f}.mp3',src,end-at); i=int(at*SR); m=m[:n-i].copy(); k=np.arange(len(m))/SR; m*=(np.minimum(1,k/fi)*np.clip((k[-1]-k)/fo,0,1)*10**(db/20))[:,None]; bed[i:i+len(m)]+=m
+    m=ff(f'../样片/audio/{f}.mp3',src,end-at); i=int(at*SR); m=m[:n-i].copy(); k=np.arange(len(m),dtype=np.float32)/SR; m*=(np.minimum(1,k/fi)*np.clip((k[-1]-k)/fo,0,1)*10**(db/20))[:,None]; bed[i:i+len(m)]+=m
 def put(x,at,db,pan=0.):
     i=int(at*SR); x=x[:max(0,n-i)]
     if len(x)<2: return
@@ -29,15 +29,18 @@ def pad(d,fs):
     u=T(d); e=np.minimum(1,np.minimum(u/5,(d-u)/6)).clip(0); return sum(np.sin(2*np.pi*f*u+k)*(.7+.3*np.sin(2*np.pi*.07*u+k*2)) for k,f in enumerate(fs))*e
 S={s['name']:s for s in EP['scenes']}
 exec(compile(open(f'声{N:02d}.py').read(),f'声{N:02d}.py','exec'))
-with wave.open(f'{W}/voice.wav') as w: v=np.frombuffer(w.readframes(w.getnframes()),np.int16).astype(np.float32)/32768; r=w.getframerate()
-k=np.arange(n)*(r/SR); v=np.interp(k,np.arange(len(v)),v).astype(np.float32)
-# 压低旁白时的配乐
-h=SR//50; e=np.sqrt(np.add.reduceat(v**2,np.arange(0,n,h))/h)>.004; t=1.; duck=np.empty(len(e))
+v=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f'{W}/voice.wav','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32); v=np.pad(v[:n],(0,max(0,n-len(v))))
+# 旁白出现时压低配乐
+h=SR//50; e=np.sqrt(np.add.reduceat(v**2,np.arange(0,n,h))/h)>.004; t=1.; duck=np.empty(len(e),np.float32)
 hold=np.convolve(e,np.ones(35),'full')[17:17+len(e)]>0
 for i,q in enumerate(hold): g=.30 if q else 1.; t+=(g-t)*(.10 if g<t else .022); duck[i]=t
-duck=np.interp(np.arange(n)/h,np.arange(len(duck)),duck).astype(np.float32)[:,None]
 u=T(.9); ir=np.exp(-u*7)*rng.normal(size=len(u))*.012                        # 一点房间感
-B=1<<20; L=1<<21; IR=np.fft.rfft(ir,L); wet=np.zeros(n+L,np.float32)          # 分块卷积，省内存
-for i in range(0,n,B): wet[i:i+L]+=np.fft.irfft(np.fft.rfft(v[i:i+B],L)*IR,L).astype(np.float32)
-bed*=duck; bed*=.42; duck*=.36; duck+=.44; fx*=duck; bed+=fx; del fx; bed+=(v*1.35+wet[:n]*.35)[:,None]; y=bed
-subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-af','acompressor=threshold=-20dB:ratio=2:attack=15:release=250,loudnorm=I=-16:TP=-1.8:LRA=11','-ar','48000','-c:a','pcm_s16le',f'{W}/mix.wav'],input=memoryview(y).cast('B'),check=True); print('完成',EP['dur'],'秒')
+B=1<<19; L=1<<20; IR=np.fft.rfft(ir,L); tail=np.zeros(L-B); hx=np.arange(len(duck))
+P=subprocess.Popen(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-af','acompressor=threshold=-20dB:ratio=2:attack=15:release=250,loudnorm=I=-16:TP=-1.8:LRA=11','-ar','48000','-c:a','pcm_s16le',f'{W}/mix.wav'],stdin=subprocess.PIPE)
+for i in range(0,n,B):                                                       # 分块混合，边算边写
+    x=v[i:i+B]; m=len(x); w=np.fft.irfft(np.fft.rfft(x,L)*IR,L); w[:L-B]+=tail; tail=w[B:].copy()
+    d=np.interp(np.arange(i,i+m)/h,hx,duck)[:,None]
+    P.stdin.write((bed[i:i+m]*d*.42+fx[i:i+m]*(.55+.45*d)*.8+(x*1.35+w[:m]*.35)[:,None]).astype(np.float32).tobytes())
+P.stdin.close(); assert P.wait()==0
+for k in('bed','fx'): os.remove(f'{W}/{k}.tmp')
+import resource; print('完成',EP['dur'],'秒，内存峰值',resource.getrusage(resource.RUSAGE_SELF).ru_maxrss//1024,'MB')

@@ -133,6 +133,7 @@ function sceneG(t){const s=sm(t,134,154),hz=590,k0=sm(t,131.6,133.2),top=cm([4,8
 const ROWS=EP.scenes.flatMap(s=>s.say);
 function Q(s,k=0){let n=0;for(const[a,b,x]of ROWS){const i=x.indexOf(s);if(i>=0&&n++==k)return a+(b-a)*i/x.length}throw Error('旁白里找不到：'+s)}
 const CAP=[];for(const[a,b,x]of ROWS){const p=[];for(const c of x.match(/[^，；：。？！]+[，；：。？！”》]*/g)||[x]){const l=p.length-1;if(l>=0&&(p[l]+c).length<=17)p[l]+=c;else p.push(c)}let n=0;for(const c of p){const s=a+(b-a)*n/x.length;n+=c.length;CAP.push([s-.08,a+(b-a)*n/x.length+(n>=x.length?.3:0),c.replace(/[，；]$/,'')])}}
+CAP.forEach((c,i)=>{const q=CAP[i+1];if(q&&c[1]>q[0])c[1]=q[0]});                 // 前一条先退完，后一条再进，不叠字
 const SPLIT=location.search.includes('nocap');
 function layerOf(){const c=mk(W,H);return{c,g:c.getContext('2d',{alpha:false})}}
 let L2;
