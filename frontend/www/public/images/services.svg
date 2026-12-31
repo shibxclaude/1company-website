@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="government" viewBox="0 0 32 32">
+    <path d="M3 12v-2l13-7 13 7v2H3ZM7 15.5v9m6-9v9m6-9v9m6-9v9M4 25h24M2.5 29h27"/>
+  </symbol>
+  <symbol id="city" viewBox="0 0 32 32">
+    <path d="M2 28.5h28M4.5 28V15.5a1 1 0 0 1 1-1h6m0 13.5V9l9-4v23m0-10.5h6a1 1 0 0 1 1 1V28M16 12v1m0 4v1m0 4v1"/>
+    <path d="M3 5a9 9 0 0 1 9 0M5 8a5 5 0 0 1 5 0M7.5 11h.01"/>
+  </symbol>
+  <symbol id="community" viewBox="0 0 32 32">
+    <circle cx="16" cy="10.5" r="5"/>
+    <path d="M6.5 26c0-4 4.4-7 9.5-7s9.5 3 9.5 7c0 .8-.6 1.5-1.5 1.5H8c-.9 0-1.5-.7-1.5-1.5ZM7 8a4 4 0 0 0 0 8m18-8a4 4 0 0 1 0 8M2 24c0-2.5 1.3-4.1 4.3-5.2M30 24c0-2.5-1.3-4.1-4.3-5.2"/>
+  </symbol>
+  <symbol id="business" viewBox="0 0 32 32">
+    <rect x="2.5" y="9" width="27" height="18" rx="3.5"/>
+    <path d="M11 9V6.5A2.5 2.5 0 0 1 13.5 4h5A2.5 2.5 0 0 1 21 6.5V9M3 14.5c8 4 18 4 26 0M16 16.5V20"/>
+  </symbol>
+  <symbol id="collection" viewBox="0 0 32 32">
+    <path d="M3 11V7a4 4 0 0 1 4-4h4m10 0h4a4 4 0 0 1 4 4v4m0 10v4a4 4 0 0 1-4 4h-4m-10 0H7a4 4 0 0 1-4-4v-4"/>
+    <path d="m16 7 7 3v5c0 5-4 8-7 9.5C13 23 9 20 9 15v-5zM13 15l2 2 4-4"/>
+  </symbol>
+  <symbol id="database" viewBox="0 0 32 32">
+    <ellipse cx="16" cy="8" rx="11.5" ry="5"/>
+    <path d="M4.5 8v16c0 2.8 5.1 5 11.5 5s11.5-2.2 11.5-5V8M4.5 16c0 2.8 5.1 5 11.5 5s11.5-2.2 11.5-5"/>
+  </symbol>
+  <symbol id="station" viewBox="0 0 32 32">
+    <path d="M2.5 14.5 14.2 4.2a2.8 2.8 0 0 1 3.6 0l11.7 10.3M6 15v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V15"/>
+    <path d="m16 12.5 1.9 3.6 4 .6-2.9 2.9.7 4-3.7-1.9-3.7 1.9.7-4-2.9-2.9 4-.6z"/>
+  </symbol>
+  <symbol id="layers" viewBox="0 0 32 32">
+    <path d="m16 3 13.5 7L16 17 2.5 10zM2.5 16 16 23l13.5-7M2.5 22 16 29l13.5-7"/>
+  </symbol>
+</svg>

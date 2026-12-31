@@ -1,10 +1,11 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import { createHead } from '@unhead/vue/client'
 import { createPinia, setActivePinia } from 'pinia'
 import { useCatalogStore } from '../src/stores/catalog.js'
 import { useSiteStore } from '../src/stores/site.js'
+import HomePage from '../src/pages/HomePage.vue'
 import SiteHeader from '../src/components/SiteHeader.vue'
 import SiteFooter from '../src/components/SiteFooter.vue'
 import { routes } from '../src/router/routes.js'
@@ -20,6 +21,56 @@ async function mountAt(component, path, setup) {
   await flushPromises()
   return wrapper
 }
+
+describe('HomePage', () => {
+  const solution = {
+    name: '物联网开发平台', slug: 'iot', categoryName: '开发平台', mainImage: '/images/jiejuesix.jpg',
+    minPrice: '39800.00', priceUnit: '年', multipleVersions: true,
+  }
+
+  it('保留主要入口、生态图和可展开的合作伙伴名单', async () => {
+    const home = await mountAt(HomePage, '/')
+    expect(home.findAll('h1')).toHaveLength(1)
+    const links = home.findAll('a').map((a) => a.attributes('href'))
+    expect(links).toEqual(expect.arrayContaining(['/solutions', '/price', '/products', '/products/ecosystem', '/about']))
+    expect(home.get('details').text()).toContain('清华大学')
+    expect(home.find('details[open]').exists()).toBe(false)
+  })
+
+  it('价格和数量来自目录，购买提示跟随开关，咨询电话跟随后台配置', async () => {
+    const home = await mountAt(HomePage, '/', () => {
+      useCatalogStore().solutions = [solution]
+      useSiteStore().servicePhone = '010 1234 5678'
+    })
+    expect(home.text()).toContain('共 1 套方案')
+    expect(home.text()).toContain('¥39,800.00')
+    expect(home.get('a[href="/solutions/iot#buy"]').text()).toContain('咨询购买')
+    expect(home.get('a[href="tel:01012345678"]').text()).toContain('010 1234 5678')
+    expect(home.text()).not.toContain('微信扫码支付')
+    useSiteStore().shopEnabled = true
+    await flushPromises()
+    expect(home.get('a[href="/solutions/iot#buy"]').text()).toContain('立即购买')
+    expect(home.text()).toContain('微信扫码支付')
+  })
+
+  it('区分加载中、无方案和请求失败，出错可重试，已有的方案继续显示', async () => {
+    const home = await mountAt(HomePage, '/')
+    const catalog = useCatalogStore()
+    expect(home.get('[role="status"]').text()).toContain('正在加载')
+    catalog.loadedAt.list = Date.now()
+    await flushPromises()
+    expect(home.get('[role="status"]').text()).toContain('暂无上架')
+    catalog.error = '请求失败'
+    await flushPromises()
+    const retry = vi.spyOn(catalog, 'loadList').mockResolvedValue()
+    await home.get('button').trigger('click')
+    expect(retry).toHaveBeenCalledWith({ force: true })
+    catalog.solutions = [solution]
+    await flushPromises()
+    expect(home.find('[role="status"]').exists()).toBe(false)
+    expect(home.get('h3').text()).toBe(solution.name)
+  })
+})
 
 describe('SiteHeader', () => {
   it('解决方案详情页时，一级菜单"解决方案"高亮', async () => {
@@ -56,6 +107,12 @@ describe('SiteHeader', () => {
     expect(w.find('.mobile-menu').classes()).toContain('open')
     await w.find('.close-btn').trigger('click')
     expect(w.find('.mobile-menu').classes()).not.toContain('open')
+    await w.get('.menu-btn').trigger('click')
+    await w.get('.mobile-menu a[href="/"]').trigger('click')
+    expect(w.get('.menu-btn').attributes('aria-expanded')).toBe('false')
+    await w.get('.menu-btn').trigger('click')
+    await w.get('.close-btn').trigger('keydown', { key: 'Escape' })
+    expect(w.get('.menu-btn').attributes('aria-expanded')).toBe('false')
   })
 })
 

@@ -1,7 +1,7 @@
 <script setup>
-import { computed } from 'vue'
+import { ref, computed } from 'vue'
 import EcoTreeHero from '../components/EcoTreeHero.vue'
-import SectionTitle from '../components/SectionTitle.vue'
+import { partners } from '../data/partners.js'
 import PriceTag from '../components/PriceTag.vue'
 import { useSeo } from '../composables/useSeo.js'
 import { useCatalogStore } from '../stores/catalog.js'
@@ -13,6 +13,16 @@ const site = useSiteStore()
 // 方案列表由 App.vue 统一加载（预渲染时取数，浏览器里刷新）
 const catalog = useCatalogStore()
 const solutions = computed(() => catalog.solutions)
+const retrying = ref(false)
+
+async function retryCatalog() {
+  retrying.value = true
+  try {
+    await catalog.loadList({ force: true })
+  } finally {
+    retrying.value = false
+  }
+}
 
 useSeo({
   title: '',
@@ -41,219 +51,264 @@ useSeo({
 </script>
 
 <template>
-  <section class="hero">
-    <div class="hero-inner">
-      <div class="hero-copy">
-        <h1>让分散的数据，<br />汇成一张网</h1>
-        <p class="lede">一零科技为公安、政务与城市治理提供数据融合、物联网和大数据平台，从数据采集、融合到实战应用一站交付。</p>
-        <div class="cta">
-          <RouterLink to="/solutions" class="btn btn-primary">查看解决方案与价格</RouterLink>
-          <RouterLink to="/price" class="btn btn-ghost">价格公示</RouterLink>
-        </div>
-        <dl class="facts">
-          <div><dt>成立</dt><dd class="num">2015</dd></div>
-          <div><dt>资质</dt><dd>国家高新技术企业</dd></div>
-          <div><dt>在线可购</dt><dd><span class="num">{{ solutions.length || 6 }}</span> 套解决方案</dd></div>
-        </dl>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <h1 id="hero-title">让分散的数据，<span>汇成一张网</span></h1>
+      <p>为公安、政务与城市治理<span>提供数据融合与物联网解决方案</span></p>
+      <div class="actions">
+        <RouterLink to="/solutions" class="pill primary">探索解决方案</RouterLink>
+        <RouterLink to="/price" class="pill">价格公示</RouterLink>
       </div>
-      <div class="hero-map">
-        <EcoTreeHero />
+    </div>
+    <picture>
+      <source media="(max-width: 734px)" srcset="/images/city-network-small.webp" />
+      <img src="/images/city-network.webp" width="2021" height="778" alt="" fetchpriority="high" />
+    </picture>
+  </section>
+
+  <section class="section services" aria-labelledby="services-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="services-title">服务领域</h2>
+        <RouterLink to="/products" class="more">了解技术能力</RouterLink>
+      </div>
+      <ul class="areas">
+        <li v-for="area in serviceAreas" :key="area.name">
+          <svg width="44" height="44" aria-hidden="true"><use :href="area.icon" /></svg>
+          {{ area.name }}
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="solutions-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="solutions-title">解决方案与价格</h2>
+        <RouterLink to="/price" class="more">全部价格</RouterLink>
+      </div>
+      <template v-if="solutions.length">
+        <p class="intro">
+          共 {{ solutions.length }} 套方案，{{ site.shopEnabled ? '支持免注册下单和微信扫码支付。' : '可致电咨询部署与报价。' }}
+        </p>
+        <ul class="solutions">
+          <li v-for="solution in solutions" :key="solution.slug" class="solution">
+            <RouterLink :to="`/solutions/${solution.slug}`" class="cover" tabindex="-1" aria-hidden="true">
+              <img :src="solution.mainImage" alt="" width="380" height="228" loading="lazy" />
+            </RouterLink>
+            <div class="details">
+              <p class="category">{{ solution.categoryName }}<span v-if="solution.recommended === 1">推荐</span></p>
+              <h3><RouterLink :to="`/solutions/${solution.slug}`">{{ solution.name }}</RouterLink></h3>
+              <p class="summary">{{ solution.summary }}</p>
+              <PriceTag :price="solution.minPrice" :unit="solution.priceUnit" :from="solution.multipleVersions" />
+              <div class="actions">
+                <RouterLink :to="`/solutions/${solution.slug}#buy`" class="pill primary">
+                  {{ site.shopEnabled ? '立即购买' : '咨询购买' }}<span class="sr-only">{{ solution.name }}</span>
+                </RouterLink>
+                <RouterLink :to="`/solutions/${solution.slug}`" class="more">了解详情<span class="sr-only">{{ solution.name }}</span></RouterLink>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </template>
+      <div v-else class="catalog-state" role="status">
+        <template v-if="catalog.error">
+          方案列表暂时无法加载
+          <button type="button" class="pill" :disabled="retrying" @click="retryCatalog">
+            {{ retrying ? '正在加载…' : '重新加载' }}
+          </button>
+        </template>
+        <template v-else>{{ catalog.loadedAt.list ? '暂无上架的解决方案' : '正在加载解决方案…' }}</template>
       </div>
     </div>
   </section>
 
-  <section class="section">
-    <SectionTitle highlight="服务领域" tip="应用数字化、智能化、信息化能力，覆盖政务、警务与智慧城市的主要场景" />
-    <ul class="areas">
-      <li v-for="a in serviceAreas" :key="a.name">
-        <img :src="a.icon" alt="" width="40" height="40" loading="lazy" />
-        <span>{{ a.name }}</span>
-      </li>
-    </ul>
-  </section>
+  <EcoTreeHero />
 
-  <section class="section section--alt">
-    <SectionTitle highlight="解决方案与价格" tip="价格公开，无需注册即可在线下单，支持微信扫码支付">
-      <template #aside><RouterLink to="/price">查看完整价格公示</RouterLink></template>
-    </SectionTitle>
-    <ul class="recs">
-      <li v-for="s in solutions" :key="s.slug" class="rec">
-        <RouterLink :to="`/solutions/${s.slug}`" class="rec-thumb" tabindex="-1" aria-hidden="true">
-          <img :src="s.mainImage" alt="" width="200" height="128" loading="lazy" />
-        </RouterLink>
-        <div class="rec-main">
-          <p class="rec-cat">{{ s.categoryName }}<span v-if="s.recommended === 1" class="rec-flag">推荐</span></p>
-          <h3><RouterLink :to="`/solutions/${s.slug}`">{{ s.name }}</RouterLink></h3>
-          <p class="rec-sum">{{ s.summary }}</p>
-        </div>
-        <div class="rec-side">
-          <PriceTag :price="s.minPrice" :unit="s.priceUnit" :from="s.multipleVersions" />
-          <div class="rec-actions">
-            <RouterLink :to="`/solutions/${s.slug}`" class="link">了解详情</RouterLink>
-            <RouterLink :to="`/solutions/${s.slug}#buy`" class="buy">{{ site.shopEnabled ? '立即购买' : '咨询购买' }}</RouterLink>
-          </div>
-        </div>
-      </li>
-    </ul>
-  </section>
-
-  <section class="section">
-    <SectionTitle highlight="合作伙伴" tip="公安、政务、高校与云服务等领域的合作单位，按拼音排序，排名不分先后" />
-    <div class="partners">
-      <img src="/images/hezuo.png" alt="合作伙伴：公安部第一、二、三研究所，多省公安厅，清华大学、中国人民公安大学，阿里云、腾讯云、百度、京东，中国电信、中国移动、中国联通等" width="1920" height="611" loading="lazy" />
-    </div>
-  </section>
-
-  <section class="band">
-    <div class="band-inner">
-      <div>
-        <h2>需要定制开发或批量采购？</h2>
-        <p>工作日 9:00–18:00 直接与方案工程师沟通需求、部署环境与报价。</p>
+  <section class="section company" aria-labelledby="company-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="company-title">关于一零科技</h2>
+        <RouterLink to="/about" class="more">公司简介</RouterLink>
       </div>
-      <a class="btn btn-primary" :href="`tel:${company.phone}`">致电 <span class="num">{{ company.phoneDisplay }}</span></a>
+      <p class="intro">一零科技成立于 {{ company.foundingDate.slice(0, 4) }} 年，总部位于北京，是国家高新技术企业。我们与公安机关、政务部门、高校和云服务商合作，为城市治理提供软件与技术服务。</p>
+      <details class="partners">
+        <summary>合作伙伴</summary>
+        <p>按拼音排序，排名不分先后</p>
+        <ul>
+          <li v-for="name in partners" :key="name">{{ name }}</li>
+        </ul>
+      </details>
     </div>
+  </section>
+
+  <section class="section section--alt contact" aria-labelledby="contact-title">
+    <h2 id="contact-title">定制开发与批量采购</h2>
+    <p>工作日 9:00–18:00，可与方案工程师沟通需求、部署环境与报价。</p>
+    <a class="pill primary" :href="site.telHref">致电 {{ site.servicePhone }}</a>
   </section>
 </template>
 
 <style scoped>
-/* ---------- 首屏 ---------- */
-.hero {
+h1, h2, h3 { font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+h2 { font-size: clamp(28px, 3.4vw, 40px); }
+.hero { text-align: center; }
+.hero-copy {
   position: relative;
-  overflow: hidden;
-  color: var(--c-on-dark);
-  background:
-    radial-gradient(1200px 600px at 85% 30%, rgba(29, 91, 255, 0.22), transparent 60%),
-    linear-gradient(160deg, var(--c-ink) 55%, var(--c-ink-2));
+  padding: calc(var(--header-h) + clamp(52px, 5vw, 80px)) 16px 0;
 }
-.hero-inner {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  align-items: center;
-  gap: 40px;
-  max-width: var(--wide-w);
-  margin: 0 auto;
-  padding: calc(var(--header-h) + 56px) 24px 64px;
-}
-.hero h1 {
-  font-size: var(--fs-hero);
-  line-height: 1.18;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: #fff;
-}
-.lede { margin-top: 20px; max-width: 30em; font-size: 17px; line-height: 1.8; color: var(--c-on-dark-2); }
-.cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
-.facts {
-  display: flex;
-  flex-wrap: wrap;
-  margin-top: 44px;
-  border-top: 1px solid var(--c-line-dark);
-}
-.facts > div { padding: 16px 28px 0 0; margin-right: 28px; border-right: 1px solid var(--c-line-dark); }
-.facts > div:last-child { border-right: 0; margin-right: 0; }
-.facts dt { font-size: 12px; color: var(--c-on-dark-2); }
-.facts dd { margin-top: 2px; font-size: 16px; color: #fff; }
-.facts dd.num, .facts dd .num { font-size: 22px; font-weight: 600; }
-.hero-map { min-width: 0; }
+h1 { font-size: clamp(40px, 4.6vw, 64px); }
+.hero p { margin: 14px auto 26px; font-size: clamp(19px, 1.65vw, 24px); line-height: 1.5; color: #424245; }
+.actions { display: flex; align-items: center; gap: 16px; }
+.hero .actions { justify-content: center; }
+/* 把按钮放在天际线上方的留白里，保留底部完整的光轨。 */
+picture { display: block; margin-top: clamp(-150px, 405px - 38vw, -4.6vw); }
+picture img { display: block; width: 100%; }
 
-/* ---------- 按钮 ---------- */
-.btn {
+.pill, .more {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 46px;
-  padding: 0 24px;
-  font-size: 15px;
-  border-radius: var(--radius-sm);
-  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  justify-content: center;
+  min-height: 44px;
+  color: var(--c-brand);
+  font-size: 17px;
+  line-height: 1.4;
 }
-.btn-primary { color: #fff; background: var(--c-brand); }
-.btn-primary:hover { background: var(--c-brand-strong); }
-.btn-ghost { color: #fff; border: 1px solid rgba(255, 255, 255, 0.35); }
-.btn-ghost:hover { border-color: #fff; }
-.btn .num { font-size: 17px; font-weight: 600; }
+.pill {
+  padding: 10px 23px;
+  border: 1px solid var(--c-brand);
+  border-radius: 999px;
+  background: transparent;
+  transition: transform 0.15s, background-color 0.2s, color 0.2s;
+}
+.primary, .pill:hover { color: white; background: var(--c-brand); }
+.primary:hover { background: var(--c-brand-strong); border-color: var(--c-brand-strong); }
+.pill:active { transform: scale(0.95); }
+.more { gap: 6px; }
+.more::after {
+  content: '';
+  width: 0.43em;
+  height: 0.43em;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
+.more:hover { text-decoration: underline; text-underline-offset: 3px; }
+.section-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 20px; }
+.intro, .contact p { margin-top: 14px; color: var(--c-text-2); font-size: 17px; }
 
-/* ---------- 服务领域：细线分隔清单 ---------- */
+.services { padding-top: 64px; }
 .areas {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  max-width: var(--wide-w);
-  margin: 0 auto;
-  padding: 0 24px;
+  gap: 48px 16px;
+  margin-top: 48px;
 }
-.areas li {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 22px 20px 22px 0;
-  border-top: 1px solid var(--c-line);
-  font-size: var(--fs-md);
-  font-weight: 600;
-  color: var(--c-ink);
+.areas li { display: grid; justify-items: center; align-content: start; gap: 14px; font-size: 18px; font-weight: 600; }
+.areas svg {
+  fill: none;
+  stroke: var(--c-brand);
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.areas img { flex: none; width: 40px; height: 40px; }
 
-/* ---------- 解决方案目录 ---------- */
-.recs { max-width: var(--wide-w); margin: 0 auto; padding: 0 24px; }
-.rec {
+.solutions {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr) auto;
-  gap: 28px;
-  align-items: center;
-  padding: 22px 0;
-  border-top: 1px solid var(--c-line);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 36px;
 }
-.rec:last-child { border-bottom: 1px solid var(--c-line); }
-.rec-thumb { display: block; overflow: hidden; border-radius: var(--radius-sm); aspect-ratio: 200 / 128; background: #c9d6ea; }
-.rec-thumb img { width: 100%; height: 100%; object-fit: cover; }
-.rec-cat { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--c-text-3); }
-.rec-flag { padding: 0 6px; font-size: 12px; line-height: 20px; color: #8a5300; background: #fff1d9; border-radius: 3px; }
-.rec h3 { margin-top: 4px; font-size: var(--fs-lg); line-height: 1.4; }
-.rec h3 a:hover { color: var(--c-brand); }
-.rec-sum { margin-top: 6px; max-width: 40em; font-size: var(--fs-sm); color: var(--c-text-2); }
-.rec-side { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; min-width: 220px; }
-.rec-actions { display: flex; align-items: center; gap: 16px; }
-.link { font-size: var(--fs-sm); color: var(--c-brand); }
-.link:hover { text-decoration: underline; }
-.buy { padding: 8px 18px; font-size: var(--fs-sm); color: #fff; background: var(--c-brand); border-radius: var(--radius-sm); white-space: nowrap; }
-.buy:hover { background: var(--c-brand-strong); }
+.solution {
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  background: white;
+  overflow-wrap: anywhere;
+}
+.cover { border-radius: 18px 18px 0 0; overflow: hidden; }
+.cover img { width: 100%; aspect-ratio: 5 / 3; object-fit: cover; transition: transform 0.4s; }
+.cover:hover img { transform: scale(1.025); }
+.details { display: flex; flex-direction: column; flex: 1; padding: 24px; }
+.category { color: var(--c-text-2); font-size: 14px; }
+.category span { margin-left: 12px; font-weight: 600; color: var(--c-ink); }
+.details h3 { text-wrap: balance; margin-top: 6px; font-size: 22px; line-height: 1.4; }
+.details h3 a:hover { color: var(--c-brand); }
+.summary { flex: 1; margin: 10px 0 24px; color: var(--c-text-2); }
+.details .actions { margin-top: 18px; gap: 22px; flex-wrap: wrap; }
+.details .pill, .details .more { font-size: 15px; }
+.details .pill { padding: 8px 19px; }
+.catalog-state { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 28px; color: var(--c-text-2); }
+.catalog-state button { font-size: 15px; }
+.catalog-state button:disabled { opacity: 0.6; cursor: wait; }
 
-/* ---------- 合作伙伴 ---------- */
-.partners { max-width: var(--wide-w); margin: 0 auto; padding: 0 24px; }
-.partners img { display: block; width: 100%; }
-
-/* ---------- 咨询横幅 ---------- */
-.band { margin-bottom: -72px; background: var(--c-ink); color: var(--c-on-dark); }
-@media (max-width: 767px) { .band { margin-bottom: -48px; } }
-.band-inner {
+.company .intro { max-width: 42em; }
+.partners { margin-top: 40px; border-block: 1px solid #d2d2d7; }
+.partners summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  flex-wrap: wrap;
-  max-width: var(--wide-w);
-  margin: 0 auto;
-  padding: 48px 24px;
+  padding: 20px 4px 20px 0;
+  cursor: pointer;
+  font-size: 21px;
+  font-weight: 600;
+  list-style: none;
 }
-.band h2 { font-size: var(--fs-xl); color: #fff; }
-.band p { margin-top: 6px; color: var(--c-on-dark-2); }
+.partners summary::-webkit-details-marker { display: none; }
+.partners summary::after {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border: solid var(--c-text-2);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-3px) rotate(45deg);
+}
+.partners[open] summary::after { transform: translateY(3px) rotate(225deg); }
+.partners p { color: var(--c-text-2); font-size: 14px; }
+.partners ul { columns: 4 240px; column-gap: 32px; margin: 24px 0; }
+.partners li { break-inside: avoid; padding-bottom: 10px; }
+.contact { padding-inline: 20px; text-align: center; text-wrap: balance; }
+.contact .pill { margin-top: 24px; }
 
-@media (max-width: 1099px) {
-  .hero-inner { grid-template-columns: 1fr; padding-top: calc(var(--header-h) + 40px); }
-  .hero-map { max-width: 640px; }
-  .areas { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 1068px) {
+  .areas li { font-size: 16px; }
+  .solutions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 767px) {
-  .hero-inner { padding: calc(var(--header-h) + 28px) 16px 40px; gap: 24px; }
-  .lede { font-size: 15px; }
-  .facts > div { padding-right: 16px; margin-right: 16px; }
-  .areas, .recs, .partners { padding: 0 16px; }
-  .areas li { padding: 16px 8px 16px 0; font-size: 14px; gap: 10px; }
-  .areas img { width: 32px; height: 32px; }
-  .rec { grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: start; }
-  .rec-side { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; min-width: 0; }
-  .rec h3 { font-size: 16px; }
-  .rec-sum { display: none; }
-  .band-inner { padding: 36px 16px; }
+  .container { padding-inline: clamp(16px, 6vw, 22px); }
+  .hero-copy { padding-top: calc(var(--header-h) + 48px); }
+  .hero p { font-size: 18px; }
+  picture { margin-top: -24px; }
+  picture img { height: 320px; object-fit: cover; object-position: 58% bottom; }
+  .pill, .more { font-size: 16px; }
+  .pill { padding: 10px 20px; }
+  .section-head .more { font-size: 14px; }
+  .intro, .contact p { font-size: 16px; text-wrap: pretty; }
+  .services { padding-top: 44px; }
+  .areas { grid-template-columns: repeat(2, 1fr); margin-top: 32px; gap: 32px 8px; }
+  .areas li { font-size: 15px; gap: 10px; text-align: center; }
+  .areas svg { width: 36px; height: 36px; }
+  .solutions { gap: 16px; margin-top: 24px; }
+  .details { padding: 20px; }
+  .details h3 { font-size: 20px; }
+  .partners { margin-top: 28px; }
+}
+@media (max-width: 640px) {
+  h1 { font-size: clamp(36px, 10.6vw, 46px); }
+  .hero-copy span { display: block; }
+  .hero p { margin: 18px auto 24px; }
+  .solutions { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 419px) {
+  .hero p { font-size: 17px; }
+  .hero .actions { gap: 12px; }
+  .hero .pill { padding-inline: 16px; }
+  .section-head { gap: 0 12px; }
+  h2 { font-size: clamp(22px, 6.6vw, 25px); }
+  .areas { gap: 32px 0; }
+  .areas li { font-size: 14px; text-wrap: balance; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pill:active, .cover:hover img { transform: none; }
 }
 </style>

@@ -97,4 +97,17 @@ const siteMap = nav
   .brand, .contact { grid-column: 1 / -1; }
   .bottom { padding: 16px; flex-direction: column; }
 }
+
+.site-footer.is-home {
+  --c-on-dark: #424245;
+  --c-line-dark: #d2d2d7;
+  background: var(--c-paper);
+  color: var(--c-text-2);
+  font-size: 13px;
+}
+.is-home .top { padding-top: 40px; border-top: 1px solid var(--c-line-dark); }
+.is-home .logo { filter: brightness(0); margin-left: -16px; }
+.is-home .col h2, .is-home .phone { color: var(--c-ink); }
+.is-home a:hover { color: var(--c-brand); text-decoration: underline; }
+.is-home .bottom { font-size: 12px; }
 </style>

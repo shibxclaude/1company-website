@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { nav, serviceAreas, banners, company } from '../src/data/site.js'
 import { routes, clientOnlyPaths } from '../src/router/routes.js'
@@ -15,7 +15,12 @@ const matchable = (path) =>
 
 describe('静态资源', () => {
   it('首页引用的图片都存在于 public/', () => {
-    ;[...banners, ...serviceAreas.map((a) => a.icon)].forEach((p) => expect(existsSync(pub(p)), p).toBe(true))
+    const images = [...banners, '/images/city-network.webp', '/images/city-network-small.webp']
+    images.forEach((p) => expect(existsSync(pub(p)), p).toBe(true))
+    for (const area of serviceAreas) {
+      const [path, id] = area.icon.split('#')
+      expect(readFileSync(pub(path), 'utf8')).toContain(`<symbol id="${id}"`)
+    }
   })
 })
 

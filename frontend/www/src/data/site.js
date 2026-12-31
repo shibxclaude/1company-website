@@ -56,14 +56,14 @@ export const nav = [
 ]
 
 export const serviceAreas = [
-  { name: '政务服务', icon: '/images/zhengwu.png' },
-  { name: '智慧城市物联网', icon: '/images/zhihui.png' },
-  { name: '社会资源服务', icon: '/images/shehui.png' },
-  { name: '营商环境平台建设', icon: '/images/yingshang.png' },
-  { name: '警务信息采集', icon: '/images/jingwu.png' },
-  { name: '警务数据中心建设', icon: '/images/jingwushuju.png' },
-  { name: '数字化警务室建设', icon: '/images/shuzi.png' },
-  { name: '多维数据融合应用平台', icon: '/images/duowei.png' },
+  { name: '政务服务', icon: '/images/services.svg#government' },
+  { name: '智慧城市物联网', icon: '/images/services.svg#city' },
+  { name: '社会资源服务', icon: '/images/services.svg#community' },
+  { name: '营商环境平台建设', icon: '/images/services.svg#business' },
+  { name: '警务信息采集', icon: '/images/services.svg#collection' },
+  { name: '警务数据中心建设', icon: '/images/services.svg#database' },
+  { name: '数字化警务室建设', icon: '/images/services.svg#station' },
+  { name: '多维数据融合应用平台', icon: '/images/services.svg#layers' },
 ]
 
 export const banners = ['/images/banner01.png', '/images/banner02.png', '/images/banner03.png']

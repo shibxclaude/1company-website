@@ -35,7 +35,7 @@ watch(menuOpen, (open) => {
 </script>
 
 <template>
-  <header class="site-header" :class="{ 'is-scrolled': scrolled, 'is-solid': route.meta.solidHeader }">
+  <header class="site-header" :class="{ 'is-scrolled': scrolled, 'is-solid': route.meta.solidHeader }" @keydown.esc="menuOpen = false">
     <div class="bar">
       <RouterLink to="/" class="logo" aria-label="一零科技首页">
         <img src="/images/topLeft.png" alt="一零科技" width="120" height="60" />
@@ -75,7 +75,7 @@ watch(menuOpen, (open) => {
       </button>
     </div>
 
-    <div id="mobile-menu" class="mobile-menu" :class="{ open: menuOpen }" :aria-hidden="!menuOpen">
+    <div id="mobile-menu" class="mobile-menu" :class="{ open: menuOpen }" :aria-hidden="!menuOpen" :inert="!menuOpen">
       <div class="m-top">
         <img src="/images/topLeft.png" alt="一零科技" width="96" height="48" />
         <button class="close-btn" type="button" aria-label="关闭菜单" @click="menuOpen = false">
@@ -84,16 +84,16 @@ watch(menuOpen, (open) => {
       </div>
       <ul>
         <li v-for="item in nav" :key="item.key">
-          <RouterLink :to="item.to" :class="{ active: activeKey === item.key }" :tabindex="menuOpen ? 0 : -1">{{ item.label }}</RouterLink>
+          <RouterLink :to="item.to" :class="{ active: activeKey === item.key }" @click="menuOpen = false">{{ item.label }}</RouterLink>
         </li>
-        <li><RouterLink to="/price" :tabindex="menuOpen ? 0 : -1">价格公示</RouterLink></li>
+        <li><RouterLink to="/price" @click="menuOpen = false">价格公示</RouterLink></li>
         <li v-if="site.shopEnabled">
-          <RouterLink :to="user.loggedIn ? '/user/orders' : '/user/login'" :class="{ active: activeKey === 'user' }" :tabindex="menuOpen ? 0 : -1">
+          <RouterLink :to="user.loggedIn ? '/user/orders' : '/user/login'" :class="{ active: activeKey === 'user' }" @click="menuOpen = false">
             {{ user.loggedIn ? '我的订单' : '登录 / 注册' }}
           </RouterLink>
         </li>
       </ul>
-      <a class="m-phone" href="tel:13699285133" :tabindex="menuOpen ? 0 : -1">咨询电话 <span class="num">136 9928 5133</span></a>
+      <a class="m-phone" :href="site.telHref">咨询电话 <span class="num">{{ site.servicePhone }}</span></a>
     </div>
   </header>
 </template>
@@ -202,6 +202,9 @@ watch(menuOpen, (open) => {
   position: fixed;
   inset: 0;
   z-index: 200;
+  /* 滚动后导航的 backdrop-filter 会让固定定位的菜单以导航为包含块。 */
+  height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   padding: 0 24px 32px;
@@ -236,5 +239,31 @@ watch(menuOpen, (open) => {
   .menu-btn { display: flex; }
   .bar { padding: 0 16px; }
   .site-header { background: rgba(11, 31, 58, 0.94); border-bottom-color: var(--c-line-dark); }
+}
+
+.site-header.is-home {
+  --c-on-dark: white;
+  --c-on-dark-2: #d2d2d7;
+  --c-signal: #2997ff;
+  color: white;
+  background: #000;
+}
+.is-home.is-scrolled {
+  background: rgba(0, 0, 0, 0.86);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+.is-home .bar { max-width: 1140px; }
+.is-home .logo { margin-left: -16px; }
+.is-home .pc-nav ul { gap: clamp(4px, 1.6vw, 24px); }
+.is-home .pc-link, .is-home .price-link, .is-home .user-link { font-size: 13px; }
+.is-home .pc-link.active { box-shadow: none; font-weight: 600; }
+.is-home .dropdown, .is-home .mobile-menu { background: var(--c-ink); box-shadow: none; }
+.is-home .user-link { padding: 4px 14px; border-radius: 999px; }
+.is-home .menu-btn, .is-home .close-btn { width: 44px; height: 44px; }
+.is-home .menu-btn span { height: 1.5px; width: 20px; }
+.is-home .menu-btn span:last-child { display: none; }
+@media (min-width: 992px) {
+  .is-home .price-link { display: inline-flex; align-items: center; min-height: 44px; }
 }
 </style>

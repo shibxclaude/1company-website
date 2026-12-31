@@ -311,17 +311,44 @@ export function createEcoScene(host, { layers, reducedMotion = false, coarsePoin
     idleTimer = setTimeout(() => (controls.autoRotate = true), 6000)
   })
 
-  // 标签亮度随前后位置变化：背面的标签变淡，减少重叠
+  // 首页只展示朝向镜头、完整落在画布内且互不重叠的标签。
   const view = new THREE.Vector3()
+  const preview = labelMode === 'front'
+  let measureLabels = preview
   function shadeLabels() {
     const d = camera.position.distanceTo(controls.target)
-    for (const { obj, el } of labels) {
+    const { width, height } = labelRenderer.getSize()
+    const occupied = []
+    if (measureLabels) {
+      // CSS2DRenderer 挂载标签之后批量测量，避免动画每帧触发回流。
+      for (const label of labels) {
+        label.width = label.el.offsetWidth
+        label.height = label.el.offsetHeight
+      }
+      measureLabels = false
+    }
+    for (const label of labels) {
+      const { obj, el } = label
       view.copy(obj.position).applyMatrix4(camera.matrixWorldInverse)
-      const depth = -view.z - d // <0 在前，>0 在后
-      const o = labelMode === 'front'
-        ? THREE.MathUtils.clamp(0.6 - depth * 0.6, 0, 1)
-        : THREE.MathUtils.clamp(0.9 - depth * 0.22, 0.08, 1)
-      el.style.setProperty('--depth', o.toFixed(2))
+      const depth = -view.z - d
+      let opacity = THREE.MathUtils.clamp(0.9 - depth * 0.22, 0.08, 1)
+      if (preview) {
+        view.applyMatrix4(camera.projectionMatrix)
+        const left = (1 + view.x) * width / 2 - obj.center.x * label.width
+        const top = (1 - view.y) * height / 2 - obj.center.y * label.height
+        const right = left + label.width
+        const bottom = top + label.height
+        const fits = depth < 0 && left >= 0 && top >= 0 && right <= width && bottom <= height
+        const clear = fits && !occupied.some((r) =>
+          left < r.right + 6 && right > r.left - 6 && top < r.bottom + 4 && bottom > r.top - 4,
+        )
+        if (clear) occupied.push({ left, top, right, bottom })
+        opacity = clear ? 1 : 0
+      }
+      const value = opacity.toFixed(2)
+      if (label.opacity === value) continue
+      label.opacity = value
+      el.style.setProperty('--depth', value)
     }
   }
 
@@ -346,13 +373,14 @@ export function createEcoScene(host, { layers, reducedMotion = false, coarsePoin
     }
     controls.update(dt)
     if (!reducedMotion) updateParticles(dt)
-    shadeLabels()
     renderer.render(scene, camera)
     labelRenderer.render(scene, camera)
+    shadeLabels()
   }
   raf = requestAnimationFrame(frame)
 
   const ro = new ResizeObserver(() => {
+    measureLabels = preview
     camera.aspect = width() / height()
     camera.updateProjectionMatrix()
     renderer.setSize(width(), height())

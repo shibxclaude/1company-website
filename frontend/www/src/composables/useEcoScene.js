@@ -3,12 +3,13 @@
 import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { ecoLayers } from '../data/ecosystem.js'
 
-export function useEcoScene(stageRef, options = {}) {
+export function useEcoScene(stageRef, { lazy = false, ...options } = {}) {
   const status = ref('loading')
   const scene = shallowRef(null)
   let unmounted = false
+  let observer
 
-  onMounted(async () => {
+  async function start() {
     try {
       const probe = document.createElement('canvas')
       if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) throw new Error('no webgl')
@@ -24,10 +25,26 @@ export function useEcoScene(stageRef, options = {}) {
     } catch {
       if (!unmounted) status.value = 'fallback'
     }
+  }
+
+  onMounted(() => {
+    if (!lazy) return start()
+    if (!window.IntersectionObserver) {
+      status.value = 'fallback'
+      return
+    }
+    // 首页的三维图位于下方，接近视口时再下载 Three.js 并申请 WebGL 上下文。
+    observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || unmounted) return
+      observer.disconnect()
+      start()
+    }, { rootMargin: '320px 0px' })
+    observer.observe(stageRef.value)
   })
 
   onBeforeUnmount(() => {
     unmounted = true
+    observer?.disconnect()
     scene.value?.dispose()
   })
 
