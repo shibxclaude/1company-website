@@ -65,7 +65,7 @@ function P2(t){bg([14,26,50],NIGHT);dust(t,.7,ICE);const K=[[38.4,50],[50,61],[6
  if(k==2){const w=1000*out(u,.2,1.4),h=500;g.strokeStyle=rgb([150,190,255],a);g.lineWidth=5;rr(960-w/2,205,w,h,22);g.fillStyle=rgb([12,24,52],.9*a);g.fill();g.stroke();if(u>1){const q=sm(u,1,2)*a;ln(960-w/2,262,960+w/2,262,3,[150,190,255],q*.7);for(let i=0;i<3;i++)ring(500+i*32,234,8,3,[GOLD,CYA,BLU][i],q);g.globalAlpha=q;g.drawImage(logo,800,300,320,210);g.globalAlpha=1;for(let i=0;i<4;i++){const p=out(u,1.6+i*.3,2.6+i*.3);g.fillStyle=rgb(BLU,.26*q*p);rr(500+i*236,562,212,100,12);g.fill();ln(524+i*236,612,524+i*236+120*p,612,6,ICE,q*.8)}}}
  g.restore();txt(['许昌市重点目标管理系统','高中阶段学校招生录取平台','官网全新改版'][k],960,820,58,a*sm(u,.5,1.4),[255,244,224],'center',6)}
 /* 十一年 */
-const YR=['公司成立','产品过检','五项专利','参与标准','县域平台','智慧磐石','一站一室一中心','市级平台','营商环境','东信数智','驾驶舱','新的起点'];
+const YR=['公司成立','产品过检','五项专利','参与标准','县域平台','智慧磐石','一站一室一中心','稳步前行','营商环境','东信数智','驾驶舱','新的起点'];
 function P3(t){bg([40,16,24],NIGHT);dust(t,.8);const a=win(t,72,97,.8,.8),c=mix(-.6,11.2,io(t,73.5,93));const pj=i=>{const z=1.15+(i-c)*.62,k=1/Math.max(.25,z);return[960+Math.sin(i*1.05)*387*k*(1-sm(i,8.5,11)),400+300*k,k,z]};
  add(()=>{for(let i=0;i<220;i++){const u=i/20,A=pj(u),B=pj(u+.05);if(A[3]<.3)continue;ln(A[0],A[1],B[0],B[1],Math.min(16,5*A[2]),u<=c+.3?GOLD:[120,80,70],a*cl(A[2]*1.3,.12,.9))}});
  for(let i=11;i>=0;i--){const[x,y,k,z]=pj(i);if(z<.45)continue;const f=a*cl((z-.45)*4)*cl(1.9-z*.35),on=sm(c,i-.5,i);add(()=>glow(x,y,95*k,GOLD,f*(.25+.6*on)));ring(x,y,20*k,5*k,[255,236,200],f);txt(String(2015+i),x,y-74*k,62*k,f,[255,246,228],'center',2);txt(YR[i],x,y-128*k,27*k,f*on,[255,206,140],'center',2)}}
