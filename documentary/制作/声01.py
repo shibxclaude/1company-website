@@ -1,7 +1,7 @@
 # 第一集配乐与音效
 s=lambda k:S[k]['a']; e=lambda k:S[k]['b']
 A,B,C,D,E_,F,G,I_,H=[x['name'] for x in EP['scenes']]
-put(pad(e(A)-s(A),(110,164.8,220,277.2)),s(A),-30); put(noise(e(A)-s(A),900,6000,flat),s(A),-46)
+put(noise(e(A)-s(A),900,6000,flat),s(A),-46)
 music('panthalassa',s(B),e(B)+3,0,-1); music('eunoia',s(C)+1,Q('要不要造')-1,0,-1); put(pad(e(D)-s(D),(98,146.8,196,233.1)),s(D),-33)
 music('eunoia',Q('晚上回到宿舍')-2,e(D)+2,190,-2); put(pad(e(E_)-s(E_),(130.8,196,261.6,392)),s(E_),-34)
 music('panthalassa',Q('三百多年前')-1,Q('他们常常不知道')+2,128,-2); music('eunoia',Q('几年以后，这个小组')-3,Q('当时的家底')+2,84,-1)

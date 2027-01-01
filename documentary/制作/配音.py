@@ -3,7 +3,7 @@
 import re, sys, os, glob, json, hashlib, argparse, wave, numpy as np
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 a = argparse.ArgumentParser(); a.add_argument('ep', type=int); a.add_argument('--sid', type=int, default=81)
-a.add_argument('--speed', type=float, default=.86); a.add_argument('--voice', default='', help='腾讯音色：云大围 / 云佳宁；不填用本机配音'); a.add_argument('--vspeed', type=float, default=-.6, help='腾讯语速：0 为原速，-1 为 0.8 倍'); a.add_argument('--scenes', type=int, default=0, help='只做前几场（试音）'); a.add_argument('--part', default=''); a.add_argument('--plan', action='store_true'); a.add_argument('--fit', type=int, default=0, help='按真实配音长度重分各场时长，总长为所给秒数，并写回剧本'); a.add_argument('--draft', action='store_true')   # 缺的语音按字数估时
+a.add_argument('--speed', type=float, default=.86); a.add_argument('--voice', default='', help='腾讯音色：云大围 / 云佳宁；不填用本机配音'); a.add_argument('--vspeed', type=float, default=-.6, help='腾讯语速：0 为原速，-1 为 0.8 倍'); a.add_argument('--scenes', type=int, default=0, help='只做前几场（试音）'); a.add_argument('--only', default='', help='只做这几场，场名用逗号隔开'); a.add_argument('--part', default=''); a.add_argument('--plan', action='store_true'); a.add_argument('--fit', type=int, default=0, help='按真实配音长度重分各场时长，总长为所给秒数，并写回剧本'); a.add_argument('--draft', action='store_true')   # 缺的语音按字数估时
 A = a.parse_args(); W = f'work/{A.ep:02d}'; os.makedirs(W + '/tts', exist_ok=True); SR = 24000
 D = '零一二三四五六七八九'
 def cn(n):                                   # 0–9999 读数
@@ -38,7 +38,30 @@ def tts():
     M = glob.glob(os.path.expanduser('~/.cache/yiling-tts/dl/kokoro*'))[0]
     m = so.OfflineTtsKokoroModelConfig(model=M+'/model.int8.onnx', voices=M+'/voices.bin', tokens=M+'/tokens.txt', data_dir=M+'/espeak-ng-data', dict_dir=M+'/dict', lexicon=M+'/lexicon-us-en.txt,'+M+'/lexicon-zh.txt')
     return so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(kokoro=m, num_threads=1), max_num_sentences=1))
-f, SC = parse(); SC = SC[:A.scenes or None]; ALL = [s for c in SC for l in c['lines'] for s in l]
+f, SC = parse(); SC = SC[:A.scenes or None]
+def units(c, l):
+    """一次合成多少：腾讯音色整段一口气念（每次不超过 150 字），语气才连贯；固定时长的片头沿用逐句"""
+    if not A.voice or c['tight']: return [[s] for s in l]
+    o = []
+    for s in l:
+        if o and len(say(''.join(o[-1]) + s)) <= 145: o[-1].append(s)
+        else: o.append([s])
+    return o
+def cuts(x, ss):
+    """整段配音里各句的起止（采样点）：按字数估位置，再落到附近最长的停顿"""
+    w = np.cumsum([len(s) for s in ss])/sum(len(s) for s in ss); h = SR//100; q = np.sqrt(np.add.reduceat(x**2, np.arange(0, len(x), h))/h) < .006
+    R, i = [], 0
+    while i < len(q):
+        j = i
+        while j < len(q) and q[j] == q[i]: j += 1
+        if q[i] and j - i >= 12: R.append((i, j))
+        i = j
+    o, a0 = [], 0
+    for p in w[:-1]:
+        c = p*len(q); z = [r for r in R if r[0]*h > a0]; assert z, '找不到句间停顿：' + ss[0][:12]
+        r = max(z, key=lambda r: min(r[1]-r[0], 70) - abs((r[0]+r[1])/2 - c)*.35); o.append((a0, r[0]*h)); a0 = r[1]*h
+    return o + [(a0, len(x))]
+ALL = [''.join(u) for c in SC if not A.only or c['name'] in A.only.split(',') for l in c['lines'] for u in units(c, l)]
 if not A.plan:
     i, n = map(int, (A.part or '0/1').split('/')); todo = [s for s in ALL[i::n] if not os.path.exists(key(s))]; T = None if A.voice or not todo else tts()
     if A.voice and todo: import 腾讯语音 as tx; tx.keys(); print('本次计费约', sum(tx.cost(say(s)) for s in todo), '字符', flush=True)
@@ -48,7 +71,7 @@ if not A.plan:
         save(key(s), x/np.sqrt((x**2).mean())*.09); print(f'{k+1}/{len(todo)}', s[:16], flush=True)
     sys.exit()
 IN, SENT = 2.6, .42                          # 段首留白、句间停顿（秒）
-def voices(c): return [[read(key(s)) if not A.draft or os.path.exists(key(s)) else np.zeros(int(SR*(.3+.26*len(s))), np.float32) for s in l] for l in c['lines']]
+def voices(c): return [[read(key(s)) if not A.draft or os.path.exists(key(s)) else np.zeros(int(SR*(.3+.26*len(s))), np.float32) for s in map(''.join, units(c, l))] for l in c['lines']]
 def length(V): return sum(len(v)/SR for l in V for v in l) + SENT*sum(len(l)-1 for l in V)
 if A.fit:
     I = [(length(V), len(V)-1) for V in map(voices, SC)]; loose = [k for k, c in enumerate(SC) if not c['tight']]
@@ -64,8 +87,8 @@ for c in SC:
     gap = min(1.2 if c['tight'] else 6.5, (L - IN - 2.2 - talk)/max(1, len(V)-1)); assert gap > .5, (c['name'], '旁白超时', round(gap, 2))
     t = c['a'] + IN + max(0, (L - IN - 2.2 - talk - gap*(len(V)-1))*.45); rows = []
     for l, vs in zip(c['lines'], V):
-        for s, v in zip(l, vs):
-            i = int(t*SR); mix[i:i+len(v)] += v; rows.append([round(t, 2), round(t+len(v)/SR, 2), s]); t += len(v)/SR + SENT
+        for ss, v in zip(units(c, l), vs):
+            i = int(t*SR); mix[i:i+len(v)] += v; rows += [[round(t+p/SR, 2), round(t+q/SR, 2), s] for s, (p, q) in zip(ss, cuts(v, ss) if v.any() else [(len(v)*k//len(ss), len(v)*(k+1)//len(ss)) for k in range(len(ss))])]; t += len(v)/SR + SENT
         t += gap - SENT
     out.append(dict(name=c['name'], a=c['a'], b=c['b'], note=c['note'], say=rows)); print(f"{c['name']}  {L}s  说话{talk:.0f}s  段间{gap:.1f}s")
 save(f'{W}/voice.wav', mix)

@@ -36,11 +36,15 @@ hold=np.convolve(e,np.ones(35),'full')[17:17+len(e)]>0
 for i,q in enumerate(hold): g=.30 if q else 1.; t+=(g-t)*(.10 if g<t else .022); duck[i]=t
 u=T(.9); ir=np.exp(-u*7)*rng.normal(size=len(u))*.012                        # 一点房间感
 B=1<<19; L=1<<20; IR=np.fft.rfft(ir,L); tail=np.zeros(L-B); hx=np.arange(len(duck))
-P=subprocess.Popen(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-af','acompressor=threshold=-20dB:ratio=2:attack=15:release=250,loudnorm=I=-16:TP=-1.8:LRA=11','-ar','48000','-c:a','pcm_s16le',f'{W}/mix.wav'],stdin=subprocess.PIPE)
+P=subprocess.Popen(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-af','acompressor=threshold=-20dB:ratio=2:attack=15:release=250','-c:a','pcm_f32le',f'{W}/pre.wav'],stdin=subprocess.PIPE)
 for i in range(0,n,B):                                                       # 分块混合，边算边写
     x=v[i:i+B]; m=len(x); w=np.fft.irfft(np.fft.rfft(x,L)*IR,L); w[:L-B]+=tail; tail=w[B:].copy()
     d=np.interp(np.arange(i,i+m)/h,hx,duck)[:,None]
     P.stdin.write((bed[i:i+m]*d*.42+fx[i:i+m]*(.55+.45*d)*.8+(x*1.35+w[:m]*.35)[:,None]).astype(np.float32).tobytes())
 P.stdin.close(); assert P.wait()==0
+# 全片用同一个音量。不用单遍 loudnorm：它会把没有旁白的安静处放大二十分贝，底噪变成“呜呜”声
+r=subprocess.run(['ffmpeg','-hide_banner','-nostats','-i',f'{W}/pre.wav','-af','ebur128','-f','null','-'],capture_output=True,text=True,check=True).stderr
+g=-16-float(r[r.rindex('I:')+2:].split()[0]); print(f'固定增益 {g:+.1f} dB')
+subprocess.run(['ffmpeg','-v','error','-y','-i',f'{W}/pre.wav','-af',f'volume={g:.2f}dB,aresample=192000,alimiter=limit=0.8:attack=3:release=80:level=0,aresample=48000','-c:a','pcm_s16le',f'{W}/mix.wav'],check=True); os.remove(f'{W}/pre.wav')
 for k in('bed','fx'): os.remove(f'{W}/{k}.tmp')
 import resource; print('完成',EP['dur'],'秒，内存峰值',resource.getrusage(resource.RUSAGE_SELF).ru_maxrss//1024,'MB')

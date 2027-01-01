@@ -2,13 +2,13 @@
 import sys,re,glob,os,difflib,numpy as np
 import importlib.util
 argv=sys.argv; sys.argv=[argv[0]]+argv[1:]+['--plan']
-src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'配音.py')).read(); src=src[:src.index('f, SC = parse()')]
+src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'配音.py')).read(); src=src[:src.index('\nif not A.plan:')]
 exec(compile(src.replace("a.add_argument('--part', default='')","a.add_argument('--part', default='0/1')"),'配音','exec'))
 import sherpa_onnx as so
 M=glob.glob(os.path.expanduser('~/.cache/yiling-tts/dl/*paraformer*'))[0]
 R=so.OfflineRecognizer.from_paraformer(paraformer=M+'/model.int8.onnx',tokens=M+'/tokens.txt',num_threads=1)
 N=dict(zip('0123456789','零一二三四五六七八九')); C=lambda s:re.sub('[^\u4e00-\u9fff]','',''.join(N.get(c,c) for c in s)).replace('幺','一').replace('两','二')
-f,SC=parse(); S=[s for c in SC for l in c['lines'] for s in l]; i,n=map(int,A.part.split('/')); bad=tot=err=0
+S=ALL; i,n=map(int,A.part.split('/')); bad=tot=err=0
 from pypinyin import lazy_pinyin
 for s in S[i::n]:
     if not os.path.exists(key(s)): print('缺',s); continue
