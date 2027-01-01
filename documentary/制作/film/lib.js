@@ -22,6 +22,16 @@ function txt(s,x,y,z,a=1,c=[245,248,255],al='center',sp=0,wt=400){if(a<=0)return
 function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
 function bg(c1,c2){const d=g.createRadialGradient(960,540,60,960,540,1150);d.addColorStop(0,rgb(c1));d.addColorStop(1,rgb(c2));g.fillStyle=d;g.fillRect(0,0,W,H)}
 const NIGHT=[3,6,14];
+/* 金属线：P 为自左到右的点列，w 粗细。明暗反光沿线缓缓流动，高光每 2.6 秒自左向右扫过；tip=1 时最前端带亮点 */
+function metal(P,w,t,a=1,tip=0){if(a<=0||P.length<2)return;const x0=P[0][0],x1=P[P.length-1][0];if(x1-x0<1)return;
+ const pl=(dy,lw,st)=>{g.strokeStyle=st;g.lineWidth=lw;g.lineCap='round';g.lineJoin='round';g.beginPath();for(const[x,y]of P)g.lineTo(x,y+dy);g.stroke()};
+ const M=[[112,74,34],[226,166,84],[255,240,206],[198,136,62],[126,92,56],[236,196,132]],L=Math.max(0,x0),Z=Math.min(W,x1);
+ const gr=(k,f)=>{const q=g.createLinearGradient(0,0,W,0);for(let i=0;i<=32;i++){const u=i/32*9-t*.55,m=((u%6)+6)%6,j=Math.floor(m),c=cm(M[j],M[(j+1)%6],sm(m-j,0,1)).map(v=>cl(v*k,0,255));q.addColorStop(i/32,rgb(c,f*a))}return q};
+ add(()=>{for(let i=1;i<=14;i++)pl(0,w*(1+i*.55),rgb([255,186,100],.03*(1-i/15)*a))});
+ pl(0,w,gr(.42,1));pl(-w*.08,w*.7,gr(.95,1));pl(-w*.2,w*.2,rgb([255,250,236],.8*a));pl(w*.34,Math.max(1,w*.12),rgb([150,186,230],.35*a));
+ const sx=mix(L-260,Z+260,(t/2.6)%1),q=g.createLinearGradient(sx-230,0,sx+230,0);q.addColorStop(0,rgb([255,255,255],0));q.addColorStop(.5,rgb([255,253,244],a));q.addColorStop(1,rgb([255,255,255],0));
+ add(()=>{pl(0,w*.9,q);const y=P.reduce((b,p)=>Math.abs(p[0]-sx)<Math.abs(b[0]-sx)?p:b)[1];if(sx>L&&sx<Z){const r=Math.min(300,(Z-L)*.3),k=Math.min(1,(sx-L)/r,(Z-sx)/r);g.save();g.translate(sx,y);g.scale(1,.16);glow(0,0,r,[255,226,170],.75*a*k);g.restore()}
+  if(tip>0){const e=P[P.length-1];glow(e[0],e[1],190,[255,206,130],.9*tip*a);glow(e[0],e[1],46,[255,255,255],tip*a);g.save();g.translate(e[0],e[1]);g.scale(1,.05);glow(0,0,420,[255,240,210],.9*tip*a);g.restore()}})}
 
 /* A/B 一条线、一个圆 → 开关 → 无数开关 */
 const HIT=[5.0,5.75,6.2];
@@ -37,9 +47,9 @@ function sceneA(t){const k=knob(t);bg(cm([10,16,32],[46,32,20],k*.9*sm(t,14,16))
  let d=0;for(const h of HIT)if(t>h)d+=(h==5?26:h<6?10:4)*Math.exp(-(t-h)*4.2)*Math.sin((t-h)*24);
  if(t<15.8){const L=mix(360,770,con),Q=mix(1560,930,con),x2=mix(L,Q,draw),y=540,a=1-sm(t,14.4,15.3);
   const cx=mix(960,1075,con),cy=mix(ballY(t),540,con),rad=mix(46,74,con);
-  add(()=>{for(const[w,al]of[[22,.05],[10,.14],[4,1]]){g.strokeStyle=rgb(cm(ICE,WRM,.4),al*a);g.lineWidth=w*(1+con*1.3);g.lineCap='round';g.beginPath();
-    for(let i=0;i<=80;i++){const x=mix(L,x2,i/80),q=(x-960)/600;g.lineTo(x,y+d*Math.exp(-q*q*7)*(1-con))}g.stroke()}
-   if(draw>0&&draw<1){glow(x2,y,170,ICE,.9);glow(x2,y,40,[255,255,255],1)}
+  const P=[];for(let i=0;i<=80;i++){const x=mix(L,x2,i/80),q=(x-960)/600;P.push([x,y+d*Math.exp(-q*q*7)*(1-con)])}
+  if(draw>0)metal(P,mix(11,15,con),t,a,sm(t,.8,1)*(1-sm(t,3.1,3.6)));
+  add(()=>{
    for(let i=0;i<46;i++){const u=t-HIT[0];if(u>0&&u<1.6){const v=60+R(i)*330,an=-Math.PI*R(i,2);glow(960+Math.cos(an)*v*u,540+Math.sin(an)*v*u+190*u*u,5,WRM,(1-u/1.6)*.9)}}
    glow(cx,cy,rad*3.6,AMB,.34*a);ring(cx,cy,rad,mix(8,12,con),[255,226,180],a)})}
  if(tog>0&&t<30.8){toggle(960,540,k,mix(.6,1,tog),tog,1);

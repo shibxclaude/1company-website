@@ -2,7 +2,7 @@
 字数只算汉字、字母和数字；标点不计（停顿已含在语速里）。"""
 import re, glob, os
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-RATE, TOTAL = 175, 1200          # 旁白 字/分钟（含停顿）；每集秒数
+RATE, TOTAL = 230, 1200          # 旁白 字/分钟（含句间停顿，按云大围语速 -0.6 实测）；每集秒数
 def secs(s):
     n = 0
     for m in re.finditer(r'预留\s*(?:(\d+)\s*分)?(?:钟)?\s*(?:(\d+)\s*秒)?', s):
@@ -16,6 +16,8 @@ if __name__ == '__main__':
     for f in sorted(glob.glob('剧本/第*.md')):
         head, *sc = re.split(r'(?m)^### ', open(f).read())
         info = [(words(s), words(s)/RATE*60, secs(s)) for s in sc]
+        if '【定时】' in head: print(os.path.basename(f)[:-3], ' 已按真实配音排定，跳过'); continue
+        TOTAL = int(m[1]) if (m := re.search(r'【总长】(\d+)', head)) else 1200   # 本集总秒数，默认 20 分钟
         talk, itv = sum(i[1] for i in info), sum(i[2] for i in info)
         cap = [int(m[1]) if (m := re.search(r'(?m)^【时长】(\d+)', s)) else 0 for s in sc]   # 【时长】N 秒：固定本段总长
         fix = sum(c - i[1] - i[2] for c, i in zip(cap, info) if c)
