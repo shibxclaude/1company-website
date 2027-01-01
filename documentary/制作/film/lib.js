@@ -149,7 +149,7 @@ function layerOf(){const c=mk(W,H);return{c,g:c.getContext('2d',{alpha:false})}}
 let L2;
 function on(L,f){const m=g;L.g.setTransform(1,0,0,1,0,0);L.g.globalAlpha=1;L.g.globalCompositeOperation='source-over';L.g.setLineDash([]);L.g.fillStyle='#000';L.g.fillRect(0,0,W,H);g=L.g;f();g=m}
 /* shots：[[起点, 画法(t, 已过秒数, 本镜时长)], …]，镜头间 .7 秒叠化 */
-function shots(t,end,S,x=.7){let i=0;while(i<S.length-1&&t>=S[i+1][0])i++;const go=k=>{g.save();S[k][1](t,t-S[k][0],(S[k+1]?S[k+1][0]:end)-S[k][0]);g.restore();g.setLineDash([]);g.globalAlpha=1;g.globalCompositeOperation='source-over'};
+function shots(t,end,S,x=.7){S.sort((a,b)=>a[0]-b[0]);let i=0;while(i<S.length-1&&t>=S[i+1][0])i++;const go=k=>{g.save();S[k][1](t,t-S[k][0],(S[k+1]?S[k+1][0]:end)-S[k][0]);g.restore();g.setLineDash([]);g.globalAlpha=1;g.globalCompositeOperation='source-over'};
  const u=t-S[i][0];if(i&&u<x){go(i-1);on(L2,()=>go(i));g.globalAlpha=sm(u,0,x);g.drawImage(L2.c,0,0);g.globalAlpha=1}else go(i)}
 const cam=(z,x=960,y=540,r=0)=>{g.translate(960,540);g.scale(z,z);if(r)g.rotate(r);g.translate(-x,-y)};
 const box=(x,y,w,h,r,c,a=1,lw=3,fill=0)=>{if(a<=0)return;rr(x,y,w,h,r);if(fill){g.fillStyle=rgb(c,fill*a);g.fill()}g.strokeStyle=rgb(c,cl(a));g.lineWidth=lw;g.stroke()};

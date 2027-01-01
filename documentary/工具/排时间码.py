@@ -2,7 +2,7 @@
 字数只算汉字、字母和数字；标点不计（停顿已含在语速里）。"""
 import re, glob, os
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-RATE, TOTAL = 230, 1200          # 旁白 字/分钟（含句间停顿，按云大围语速 -0.6 实测）；每集秒数
+RATE, TOTAL = 257, 1200          # 旁白 字/分钟（含句内停顿，按第 1 集整段配音实测）；每集秒数
 def secs(s):
     n = 0
     for m in re.finditer(r'预留\s*(?:(\d+)\s*分)?(?:钟)?\s*(?:(\d+)\s*秒)?', s):
