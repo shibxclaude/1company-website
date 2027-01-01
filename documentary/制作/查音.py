@@ -10,9 +10,9 @@ R=so.OfflineRecognizer.from_paraformer(paraformer=M+'/model.int8.onnx',tokens=M+
 N=dict(zip('0123456789','零一二三四五六七八九')); C=lambda s:re.sub('[^\u4e00-\u9fff]','',''.join(N.get(c,c) for c in s)).replace('幺','一').replace('两','二')
 S=ALL; i,n=map(int,A.part.split('/')); bad=tot=err=0
 from pypinyin import lazy_pinyin
-for s in S[i::n]:
-    if not os.path.exists(key(s)): print('缺',s); continue
-    x=read(key(s)); st=R.create_stream(); st.accept_waveform(SR,x); R.decode_stream(st); h=C(st.result.text); w=C(say(s)); tot+=len(w)
+for s, who in S[i::n]:
+    if not os.path.exists(key(s, who)): print('缺',s); continue
+    x=read(key(s, who)); st=R.create_stream(); st.accept_waveform(SR,x); R.decode_stream(st); h=C(st.result.text); w=C(say(s)); tot+=len(w)
     a,b=lazy_pinyin(w),lazy_pinyin(h); m=sum(k.size for k in difflib.SequenceMatcher(None,a,b,autojunk=False).get_matching_blocks()); e=len(a)-m; err+=e
     if e>max(1,len(a)*.08): bad+=1; print(f'✗{e}/{len(a)} 稿:{w}\n      听:{h}')
 print(f'{tot}字 同音不符{err} 可疑{bad}句')
