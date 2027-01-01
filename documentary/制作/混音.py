@@ -3,7 +3,7 @@ import numpy as np, subprocess, sys, json, os, importlib.util, wave
 os.chdir(os.path.dirname(os.path.abspath(__file__))); N=int(sys.argv[1]); W=f'work/{N:02d}'; SR=48000; rng=np.random.default_rng(7)
 EP=json.loads(open(f'film/ep{N:02d}.js').read()[len('window.EP='):-2]); n=SR*EP['dur']; ROWS=[r for s in EP['scenes'] for r in s['say']]
 def Q(s):
-    for a,b,x in ROWS:
+    for a,b,x in (r[:3] for r in ROWS):   # 采访行有第四列（说话人）
         i=x.find(s)
         if i>=0: return a+(b-a)*i/len(x)
     raise SystemExit('找不到：'+s)
@@ -28,6 +28,27 @@ def key(): u=T(.09); return rng.normal(size=len(u))*np.exp(-u*160)+.7*np.sin(2*n
 def pad(d,fs):
     u=T(d); e=np.minimum(1,np.minimum(u/5,(d-u)/6)).clip(0); return sum(np.sin(2*np.pi*f*u+k)*(.7+.3*np.sin(2*np.pi*.07*u+k*2)) for k,f in enumerate(fs))*e
 S={s['name']:s for s in EP['scenes']}
+def auto(src=(0,0),low=()):
+    """第 2 集起的通用铺底：两首配乐逐场交替，每三场留一场只铺长音；场首一声低音。low 为要安静的场次（从 1 数）"""
+    L=[x['name'] for x in EP['scenes']]; cur={'panthalassa':src[0],'eunoia':src[1]}; CH=((98,146.8,196,233.1),(110,164.8,220,329.6),(130.8,196,261.6,392))
+    for i,k in enumerate(L):
+        a,b=S[k]['a'],S[k]['b']
+        if i: put(boom(46-i%3*4,3),a+.3,-22)
+        if i+1 in low or i%3==2: put(pad(b-a,CH[i%3]),a,-33)
+        else:
+            f='panthalassa' if i%3==0 else 'eunoia'; d=b-a+3; T=LEN[f]
+            if cur[f]+d>T-4: cur[f]=0
+            music(f,a+.2,min(b+2.5,EP['dur']),cur[f],-1,3,4); cur[f]+=d*.8
+LEN={f:float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f'../样片/audio/{f}.mp3'],capture_output=True,text=True,check=True).stdout) for f in('panthalassa','eunoia')}
+def keys(w,n=14,gap=.13,db=-30): [put(key(),Q(w)+i*gap+rng.random()*.04,db,rng.uniform(-.3,.3)) for i in range(n)]
+def clicks(w,n=20,gap=.1,db=-34): [put(switch(i%2),Q(w)+i*gap,db,rng.uniform(-.7,.7)) for i in range(n)]
+def ding(w,f=523,d=2.2,db=-25,dt=0): put(bell(f,d),Q(w)+dt,db)
+def hit(w,db=-17,dt=0,f=46): put(boom(f,3),Q(w)+dt,db)
+def whoosh(w,db=-27,d=1.6,dt=-.6): put(noise(d,300,4000,hump),Q(w)+dt,db)
+def amb(w,d,lo=80,hi=600,db=-32,dt=0): put(noise(d,lo,hi,flat),Q(w)+dt,db)
+def rainy(w,d,db=-33): put(noise(d,900,7000,flat),Q(w),db)
+def chord(w,db=-26,dt=0): [put(bell(f,3),Q(w)+dt+i*.16,db) for i,f in enumerate((392,523,659))]
+def buzz(w,db=-26): put(bell(207,1.8),Q(w),db)
 exec(compile(open(f'声{N:02d}.py').read(),f'声{N:02d}.py','exec'))
 v=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f'{W}/voice.wav','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32); v=np.pad(v[:n],(0,max(0,n-len(v))))
 # 旁白出现时压低配乐

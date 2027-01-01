@@ -167,8 +167,9 @@ function film(draw,ready0){const logo2=window.logo;
   g.save();g.globalCompositeOperation='overlay';const ox=-(R(n,1)*512|0),oy=-(R(n,2)*512|0);for(let y=oy;y<H;y+=512)for(let x=ox;x<W;x+=512)g.drawImage(noise,x,y);g.restore();
   const fd=Math.max(1-sm(t,S.a,S.a+.9),sm(t,S.b-.9,S.b));if(fd>0){g.fillStyle=`rgba(0,0,0,${fd})`;g.fillRect(0,0,W,H)}
   g.fillStyle='#000';g.fillRect(0,0,W,138);g.fillRect(0,942,W,138);
-  txt(S.name,150,1008,30,win(t,S.a+.8,S.a+6.5,.6,.6)*(k?1:0),cm(AMB,[255,255,255],.45),'left',6);
-  if(S.note)txt('情景再现',1790,1008,26,win(t,S.a+.8,S.b-.8,.6,.6),[150,160,180],'right',4);if(t<9)txt('AI 配音　图形演示',1790,1008,26,win(t,1,8.5,.6,.6),[150,160,180],'right',4);
+  const near=CAP.some(([a,b,c])=>a<S.a+6.5&&b>S.a+.8&&150+S.name.length*36+36>960-c.length*22.5);txt(S.name,150,near?966:1008,near?26:30,win(t,S.a+.8,S.a+6.5,.6,.6)*(k?1:0),cm(AMB,[255,255,255],.45),'left',6);
+  if(S.note)txt('情景再现',1790,1008,26,win(t,Math.max(S.a+.8,8.6),S.b-.8,.6,.6)*(CAP.some(([a,b,s])=>s.length>33&&t>a-.3&&t<b+.3)?0:1),[150,160,180],'right',4);if(t<9)txt('AI 配音　图形演示',1790,1008,26,win(t,1,8.5,.6,.6),[150,160,180],'right',4);
+  {const e=win(t,DUR-7,DUR-.6,.6,.6);txt('旁白与采访由 AI 合成',150,992,22,e,[150,160,180],'left',3);txt('音乐 Nihilore · CC BY 4.0',150,1026,20,e,[150,160,180],'left',1)}
   for(const[a,b,s]of CAP)if(t>a-.1&&t<b+.1)txt(s,960,1008,42,win(t,a,b,.12,.12),[240,244,250],'center',3)}
  const ready=Promise.all([logo.decode(),document.fonts.ready]).then(prep);
  if(new URLSearchParams(location.search).get('cinetic')==='render')window.cinetic={canvas:cv,fps:FPS,frames:DUR*FPS,cuts:[],ready,draw:frame};
